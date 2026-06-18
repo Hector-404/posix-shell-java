@@ -10,7 +10,8 @@ public class Main {
             if(!command.equals("exit"))
                 System.out.println(command+": command not found");
             else
-                System.exit(0);
+                //System.exit(0);
+            break;
         }
     }
 }
