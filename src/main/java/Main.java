@@ -9,6 +9,12 @@ public class Main {
             String command = sc.nextLine();
             if(command.equals("exit"))
                 break;
+            else if(command.startsWith("type ")){
+                if(command.substring(5).equals("echo")||command.substring(5).equals("exit")||command.substring(5).equals("type"))
+                    System.out.println(command.substring(5)+" is a shell builtin");
+                else
+                    System.out.println("invalid_command: not found");
+            }
             else if(command.startsWith("echo ")){
                 System.out.println(command.substring(5));
             }
