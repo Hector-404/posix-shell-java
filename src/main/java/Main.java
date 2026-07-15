@@ -52,12 +52,14 @@ public class Main {
                 //     System.setProperty("user.dir", dir.getAbsolutePath());
                 // }
                 // else    System.out.println("cd: " + path + ": No such file or directory");
-                Path current  = Paths.get(System.getProperty("user.dir"));
-                Path target = current.resolve(path).normalize();
-                if(Files.exists(target) && Files.isDirectory(target)){
-                    System.setProperty("user.dir", target.toString());
+                else{
+                    Path current  = Paths.get(System.getProperty("user.dir"));
+                    Path target = current.resolve(path).normalize();
+                    if(Files.exists(target) && Files.isDirectory(target)){
+                        System.setProperty("user.dir", target.toString());
+                    }
+                    else    System.out.println("cd: " + path + ": No such file or directory");
                 }
-                else    System.out.println("cd: " + path + ": No such file or directory");
             }
             else{
                 String[] parts = command.trim().split("\\s+");
