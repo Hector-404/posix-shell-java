@@ -37,7 +37,7 @@ public class Main {
                 System.out.println(command.substring(5));
             }
             else if(command.equals("pwd")){
-                System.out.println(System.getProperty("user.dir"));
+                System.out.println(System.getProperty("user.dir"));     //Prints the current working directory (CWD) of your Java program
             }
             else{
                 String[] parts = command.trim().split("\\s+");
