@@ -38,7 +38,7 @@ public class Main {
                 break;
             else if(command.startsWith("type ")){
                 String body = command.substring(5);
-                if(builtins.contains(command))
+                if(builtins.contains(body))
                     System.out.println(body + " is a shell builtin");
                 else{
                     String path = findExecutable(body);
