@@ -25,7 +25,7 @@ public class Main {
                 break;
             else if(command.startsWith("type ")){
                 String body = command.substring(5);
-                if(body.equals("echo")||body.equals("exit")||body.equals("type"))
+                if(body.equals("echo")||body.equals("exit")||body.equals("type")||body.equals("pwd"))
                     System.out.println(body + " is a shell builtin");
                 else{
                     String path = findExecutable(body);
