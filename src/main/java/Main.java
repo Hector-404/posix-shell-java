@@ -2,15 +2,18 @@ import java.util.Scanner;
 import java.io.File;
 
 public class Main {
-    private static String findExecutable(String s){
-        String path = System.getenv("PATH");
-        String[] dirs = path.split(File.pathSeparator);
+    private static String findExecutable(String s){     //return Absolute Path
+        String path = System.getenv("PATH");    //get PATH
+        if (path == null)    return null;
+
+        String[] dirs = path.split(File.pathSeparator);     //Split PATH into directories
         for(int i = 0; i < dirs.length; i++){
-            File file = new File(dirs[i], s);
+            File file = new File(dirs[i], s);      //Add the file we are looking for to the end of each directory to check if it exits and if it can execute
             if(file.exists() && file.canExecute()){
                 return file.getAbsolutePath();
             }
         }
+
         return null;
     }
     public static void main(String[] args) throws Exception {
@@ -26,20 +29,6 @@ public class Main {
                 if(body.equals("echo")||body.equals("exit")||body.equals("type"))
                     System.out.println(body + " is a shell builtin");
                 else{
-                    // String path = System.getenv("PATH");
-                    // String[] pathDirs = path.split(File.pathSeparator);
-                    // boolean found = false;
-                    // for(int i = 0; i < pathDirs.length; i++){
-                    //     File file = new File(pathDirs[i],body);
-                    //     if(file.exists() && file.canExecute()){
-                    //         System.out.println(body + " is " + file.getAbsolutePath());
-                    //         found = true;
-                    //         break;
-                    //     }
-                    // }
-                    // if(!found){
-                    //     System.out.println(body + ": not found");
-                    // }
                     String path = findExecutable(body);
                     if(path == null)   System.out.println(body + ": not found");
                     else    System.out.println(body + " is " + path); 
@@ -54,10 +43,10 @@ public class Main {
                if(path == null)   System.out.println(command+": command not found");
                else{
                 // parts[0] = path;
-                ProcessBuilder pb = new ProcessBuilder(parts);
+                ProcessBuilder pb = new ProcessBuilder(parts);  //Prepares information needed to launch another program
                 pb.inheritIO();
 
-                Process process = pb.start();
+                Process process = pb.start();   //Java starts the executable and gives you a Process object
                 process.waitFor();
                }
             }
