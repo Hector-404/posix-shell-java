@@ -17,7 +17,6 @@ public class Main {
         return null;
     }
     public static void main(String[] args) throws Exception {
-        // TODO: Uncomment the code below to pass the first stage
         Scanner sc = new Scanner(System.in);
         while(true){
             System.out.print("$ ");
@@ -50,7 +49,7 @@ public class Main {
                 process.waitFor();
                }
             }
-                // System.out.println(command+": command not found");
         }
+        sc.close();
     }
 }
