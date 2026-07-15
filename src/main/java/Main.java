@@ -44,22 +44,22 @@ public class Main {
             }
             else if(command.startsWith("cd ")){
                 String path = command.substring(3);
+                String originalPath = path;
                 if(path.startsWith("~")){
-                    System.setProperty("user.dir", System.getProperty("user.home") + path.substring(1));
+                    path = System.getProperty("user.home") + path.substring(1);
                 }
                 // File dir = new File(path);
                 // if(dir.exists() && dir.isDirectory() && dir.isAbsolute()){
                 //     System.setProperty("user.dir", dir.getAbsolutePath());
                 // }
                 // else    System.out.println("cd: " + path + ": No such file or directory");
-                else{
-                    Path current  = Paths.get(System.getProperty("user.dir"));
-                    Path target = current.resolve(path).normalize();
-                    if(Files.exists(target) && Files.isDirectory(target)){
-                        System.setProperty("user.dir", target.toString());
-                    }
-                    else    System.out.println("cd: " + path + ": No such file or directory");
+
+                Path current  = Paths.get(System.getProperty("user.dir"));
+                Path target = current.resolve(path).normalize();
+                if(Files.exists(target) && Files.isDirectory(target)){
+                    System.setProperty("user.dir", target.toString());
                 }
+                else    System.out.println("cd: " + originalPath + ": No such file or directory");
             }
             else{
                 String[] parts = command.trim().split("\\s+");
