@@ -46,7 +46,7 @@ public class Main {
                 String path = command.substring(3);
                 String originalPath = path;
                 if(path.startsWith("~")){
-                    path = System.getProperty("user.home") + path.substring(1);
+                    path = System.getenv("HOME") + path.substring(1);
                 }
                 // File dir = new File(path);
                 // if(dir.exists() && dir.isDirectory() && dir.isAbsolute()){
