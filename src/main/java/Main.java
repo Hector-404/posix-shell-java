@@ -45,7 +45,7 @@ public class Main {
             else if(command.startsWith("cd ")){
                 String path = command.substring(3);
                 if(path.startsWith("~")){
-                    System.setProperty("user.dir", "user.home");
+                    System.setProperty("user.dir", System.getProperty("user.home") + path.substring(1));
                 }
                 // File dir = new File(path);
                 // if(dir.exists() && dir.isDirectory() && dir.isAbsolute()){
