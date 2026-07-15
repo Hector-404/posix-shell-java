@@ -13,7 +13,7 @@ public class Main {
             else if(command.startsWith("type ")){
                 String body = command.substring(5);
                 if(body.equals("echo")||body.equals("exit")||body.equals("type"))
-                    System.out.println(body+" is a shell builtin");
+                    System.out.println(body + " is a shell builtin");
                 else{
                     String path = System.getenv("PATH");
                     String[] pathDirs = path.split(File.pathSeparator);
