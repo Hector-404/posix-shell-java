@@ -49,6 +49,11 @@ public class Main {
                     // !!! IMPORTANT
                     // '~' is expanded using the HOME environment variable, not Java's user.home property.
                     // Real Unix shells use HOME, so use System.getenv("HOME"), not System.getProperty("user.home").
+
+                    // For `cd ~`, use System.getenv("HOME").
+                    // CodeCrafters changes the HOME environment variable during tests.
+                    // System.getProperty("user.home") may still point to the JVM's original home directory, causing tests to fail.
+                    
                     path = System.getenv("HOME") + path.substring(1);
                 }
                 // File dir = new File(path);
