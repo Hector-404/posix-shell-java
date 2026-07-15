@@ -36,6 +36,9 @@ public class Main {
             else if(command.startsWith("echo ")){
                 System.out.println(command.substring(5));
             }
+            else if(command.equals("pwd")){
+                System.out.println(System.getProperty("user.dir"));
+            }
             else{
                 String[] parts = command.trim().split("\\s+");
                 String path = findExecutable(parts[0]);
