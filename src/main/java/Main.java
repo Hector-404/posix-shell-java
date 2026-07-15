@@ -1,10 +1,20 @@
 import java.util.Scanner;
+import java.util.Set;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class Main {
+
+    private static final Set<String> builtins = Set.of(
+        "echo",
+        "exit",
+        "type",
+        "pwd",
+        "cd"
+    );
+
     private static String findExecutable(String s){     //return Absolute Path
         String path = System.getenv("PATH");    //get PATH
         if (path == null)    return null;
@@ -28,7 +38,7 @@ public class Main {
                 break;
             else if(command.startsWith("type ")){
                 String body = command.substring(5);
-                if(body.equals("echo")||body.equals("exit")||body.equals("type")||body.equals("pwd")||body.equals("cd"))
+                if(builtins.contains(command))
                     System.out.println(body + " is a shell builtin");
                 else{
                     String path = findExecutable(body);
