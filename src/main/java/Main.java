@@ -44,12 +44,19 @@ public class Main {
             }
             else if(command.startsWith("cd ")){
                 String path = command.substring(3);
+                String start;
+                if(path.startsWith("~")){
+                    start = "user.home";
+                }
+                else{
+                    start = "user.dir";
+                }
                 // File dir = new File(path);
                 // if(dir.exists() && dir.isDirectory() && dir.isAbsolute()){
                 //     System.setProperty("user.dir", dir.getAbsolutePath());
                 // }
                 // else    System.out.println("cd: " + path + ": No such file or directory");
-                Path current  = Paths.get(System.getProperty("user.dir"));
+                Path current  = Paths.get(System.getProperty(start));
                 Path target = current.resolve(path).normalize();
                 if(Files.exists(target) && Files.isDirectory(target)){
                     System.setProperty("user.dir", target.toString());
