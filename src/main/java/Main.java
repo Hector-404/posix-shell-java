@@ -1,5 +1,8 @@
 import java.util.Scanner;
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class Main {
     private static String findExecutable(String s){     //return Absolute Path
@@ -39,11 +42,17 @@ public class Main {
             else if(command.equals("pwd")){
                 System.out.println(System.getProperty("user.dir"));     //Prints the current working directory (CWD) of your Java program
             }
-            else if(command.startsWith("cd")){
+            else if(command.startsWith("cd ")){
                 String path = command.substring(3);
-                File file = new File(path);
-                if(file.exists()){
-                    System.setProperty("user.dir", path);
+                // File dir = new File(path);
+                // if(dir.exists() && dir.isDirectory() && dir.isAbsolute()){
+                //     System.setProperty("user.dir", dir.getAbsolutePath());
+                // }
+                // else    System.out.println("cd: " + path + ": No such file or directory");
+                Path current  = Paths.get(System.getProperty("user.dir"));
+                Path target = current.resolve(path).normalize();
+                if(Files.exists(target) && Files.isDirectory(target)){
+                    System.setProperty("user.dir", target.toString());
                 }
                 else    System.out.println("cd: " + path + ": No such file or directory");
             }
