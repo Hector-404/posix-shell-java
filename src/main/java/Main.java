@@ -53,7 +53,7 @@ public class Main {
                 String path = findExecutable(parts[0]);
                if(path == null)   System.out.println(command+": command not found");
                else{
-                parts[0] = path;
+                // parts[0] = path;
                 ProcessBuilder pb = new ProcessBuilder(parts);
                 pb.inheritIO();
 
