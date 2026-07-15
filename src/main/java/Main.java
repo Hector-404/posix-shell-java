@@ -45,7 +45,7 @@ public class Main {
                 if(file.exists()){
                     System.setProperty("user.dir", path);
                 }
-                else    System.out.println("cd: " + path + " No such file or directory");
+                else    System.out.println("cd " + path + " No such file or directory");
             }
             else{
                 String[] parts = command.trim().split("\\s+");
