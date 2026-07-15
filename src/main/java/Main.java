@@ -25,7 +25,7 @@ public class Main {
                 break;
             else if(command.startsWith("type ")){
                 String body = command.substring(5);
-                if(body.equals("echo")||body.equals("exit")||body.equals("type")||body.equals("pwd"))
+                if(body.equals("echo")||body.equals("exit")||body.equals("type")||body.equals("pwd")||body.equals("cd"))
                     System.out.println(body + " is a shell builtin");
                 else{
                     String path = findExecutable(body);
@@ -38,6 +38,14 @@ public class Main {
             }
             else if(command.equals("pwd")){
                 System.out.println(System.getProperty("user.dir"));     //Prints the current working directory (CWD) of your Java program
+            }
+            else if(command.startsWith("cd")){
+                String path = command.substring(3);
+                File file = new File(path);
+                if(file.exists()){
+                    System.setProperty("user.dir", path);
+                }
+                else    System.out.println("cd: " + path + " No such file or directory");
             }
             else{
                 String[] parts = command.trim().split("\\s+");
