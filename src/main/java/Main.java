@@ -46,6 +46,9 @@ public class Main {
                 String path = command.substring(3);
                 String originalPath = path;
                 if(path.startsWith("~")){
+                    // !!! IMPORTANT
+                    // '~' is expanded using the HOME environment variable, not Java's user.home property.
+                    // Real Unix shells use HOME, so use System.getenv("HOME"), not System.getProperty("user.home").
                     path = System.getenv("HOME") + path.substring(1);
                 }
                 // File dir = new File(path);
