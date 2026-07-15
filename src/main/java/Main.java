@@ -59,7 +59,7 @@ public class Main {
                 Path current  = Paths.get(System.getProperty(start));
                 Path target = current.resolve(path).normalize();
                 if(Files.exists(target) && Files.isDirectory(target)){
-                    System.setProperty("user.dir", target.toString());
+                    System.setProperty(start, target.toString());
                 }
                 else    System.out.println("cd: " + path + ": No such file or directory");
             }
