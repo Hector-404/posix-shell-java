@@ -73,6 +73,11 @@ public class Main {
                         sb.append(c);
                     }
                 }
+                for(int i = 0; i < tokens.size(); i++){
+                    if(i > 0)   System.out.print(" ");
+                    System.out.print(tokens.get(i));
+                }
+                System.out.println();
             }
             else if(command.equals("pwd")){
                 System.out.println(System.getProperty("user.dir"));     //Prints the current working directory (CWD) of your Java program
