@@ -145,13 +145,12 @@ public class Main {
                 String path = findExecutable(parts.getFirst());
                if(path == null)   System.out.println(command+": command not found");
                else{
-                // parts[0] = path;
-                System.err.println(parts);
-                ProcessBuilder pb = new ProcessBuilder(parts);  //Prepares information needed to launch another program
-                pb.inheritIO();
+                    parts.set(0, path);
+                    ProcessBuilder pb = new ProcessBuilder(parts);  //Prepares information needed to launch another program
+                    pb.inheritIO();
 
-                Process process = pb.start();   //Java starts the executable and gives you a Process object
-                process.waitFor();
+                    Process process = pb.start();   //Java starts the executable and gives you a Process object
+                    process.waitFor();
                }
             }
         }
