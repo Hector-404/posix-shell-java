@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 import java.io.File;
@@ -47,18 +49,30 @@ public class Main {
                 }
             }
             else if(command.startsWith("echo ")){
-                // StringBuilder sb = new StringBuilder(command.substring(5));
-                String body = command.substring(5); 
-                if(body.contains("'")){
-                    body.replace('\'',' ');
-                    System.out.println(body);
+                String body = command.substring(5) + " ";
+                boolean SQ = false;   //Single Quote Marker
+                char[] ch = body.toCharArray();
+                List<String> tokens = new ArrayList<>();
+                StringBuilder sb = new StringBuilder();
+                for(char c : ch){
+                    if(c == '\'' && SQ == false){
+                        SQ = true;
+                        continue;
+                    }
+                    else if(c == '\'' && SQ == true){
+                        SQ = false;
+                        continue;
+                    }
+                    else if(c == ' ' && SQ == false){
+                        if(sb.length() == 0)    continue;
+                        tokens.add(sb.toString());
+                        sb.setLength(0);
+                        continue;
+                    }
+                    else{
+                        sb.append(c);
+                    }
                 }
-                else{
-                    String[] Body = body.trim().split("\\s+");
-                    for(int i = 0; i < Body.length - 1; i++)    System.out.print(Body[i] + " ");
-                    System.out.println(Body[Body.length - 1]);
-                }
-                // System.out.println(body);
             }
             else if(command.equals("pwd")){
                 System.out.println(System.getProperty("user.dir"));     //Prints the current working directory (CWD) of your Java program
@@ -105,5 +119,6 @@ public class Main {
             }
         }
         sc.close();
+
     }
 }
