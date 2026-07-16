@@ -145,7 +145,7 @@ public class Main {
                 String path = findExecutable(parts.getFirst());
                if(path == null)   System.out.println(command+": command not found");
                else{
-                    parts.set(0, path);
+                    // parts.set(0, path);
                     ProcessBuilder pb = new ProcessBuilder(parts);  //Prepares information needed to launch another program
                     pb.inheritIO();
 
