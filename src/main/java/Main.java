@@ -32,7 +32,7 @@ public class Main {
                 continue;
             }
             else if(c == ' ' && SQ == false){
-                if(sb.length() == 0)    continue;
+                if(sb.length() > 0)
                 tokens.add(sb.toString());
                 sb.setLength(0);
                 continue;
@@ -41,6 +41,7 @@ public class Main {
                 sb.append(c);
             }
         }
+        if(sb.length() > 0)     tokens.add(sb.toString());
         return tokens;
     }
 
@@ -76,7 +77,7 @@ public class Main {
                 }
             }
             else if(command.startsWith("echo ")){
-                String body = command.substring(5) + " ";
+                String body = command.substring(5);
                 // boolean SQ = false;   //Single Quote Marker
                 // char[] ch = body.toCharArray();
                 // List<String> tokens = new ArrayList<>();
@@ -145,6 +146,7 @@ public class Main {
                if(path == null)   System.out.println(command+": command not found");
                else{
                 // parts[0] = path;
+                System.err.println(parts);
                 ProcessBuilder pb = new ProcessBuilder(parts);  //Prepares information needed to launch another program
                 pb.inheritIO();
 
