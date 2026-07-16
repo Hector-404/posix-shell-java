@@ -47,7 +47,18 @@ public class Main {
                 }
             }
             else if(command.startsWith("echo ")){
-                System.out.println(command.substring(5));
+                // StringBuilder sb = new StringBuilder(command.substring(5));
+                String body = command.substring(5); 
+                if(body.contains("'")){
+                    body.replace('\'',' ');
+                    System.out.println(body);
+                }
+                else{
+                    String[] Body = body.trim().split("\\s+");
+                    for(int i = 0; i < Body.length - 1; i++)    System.out.print(Body[i] + " ");
+                    System.out.println(Body[Body.length - 1]);
+                }
+                // System.out.println(body);
             }
             else if(command.equals("pwd")){
                 System.out.println(System.getProperty("user.dir"));     //Prints the current working directory (CWD) of your Java program
