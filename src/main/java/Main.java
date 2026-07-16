@@ -17,6 +17,33 @@ public class Main {
         "cd"
     );
 
+    private static List<String> tokenize(String body){
+        boolean SQ = false;   //Single Quote Marker
+        char[] ch = body.toCharArray();
+        List<String> tokens = new ArrayList<>();
+        StringBuilder sb = new StringBuilder();
+        for(char c : ch){
+            if(c == '\'' && SQ == false){
+                SQ = true;
+                continue;
+            }
+            else if(c == '\'' && SQ == true){
+                SQ = false;
+                continue;
+            }
+            else if(c == ' ' && SQ == false){
+                if(sb.length() == 0)    continue;
+                tokens.add(sb.toString());
+                sb.setLength(0);
+                continue;
+            }
+            else{
+                sb.append(c);
+            }
+        }
+        return tokens;
+    }
+
     private static String findExecutable(String s){     //return Absolute Path
         String path = System.getenv("PATH");    //get PATH
         if (path == null)    return null;
@@ -50,29 +77,31 @@ public class Main {
             }
             else if(command.startsWith("echo ")){
                 String body = command.substring(5) + " ";
-                boolean SQ = false;   //Single Quote Marker
-                char[] ch = body.toCharArray();
+                // boolean SQ = false;   //Single Quote Marker
+                // char[] ch = body.toCharArray();
+                // List<String> tokens = new ArrayList<>();
+                // StringBuilder sb = new StringBuilder();
+                // for(char c : ch){
+                //     if(c == '\'' && SQ == false){
+                //         SQ = true;
+                //         continue;
+                //     }
+                //     else if(c == '\'' && SQ == true){
+                //         SQ = false;
+                //         continue;
+                //     }
+                //     else if(c == ' ' && SQ == false){
+                //         if(sb.length() == 0)    continue;
+                //         tokens.add(sb.toString());
+                //         sb.setLength(0);
+                //         continue;
+                //     }
+                //     else{
+                //         sb.append(c);
+                //     }
+                // }
                 List<String> tokens = new ArrayList<>();
-                StringBuilder sb = new StringBuilder();
-                for(char c : ch){
-                    if(c == '\'' && SQ == false){
-                        SQ = true;
-                        continue;
-                    }
-                    else if(c == '\'' && SQ == true){
-                        SQ = false;
-                        continue;
-                    }
-                    else if(c == ' ' && SQ == false){
-                        if(sb.length() == 0)    continue;
-                        tokens.add(sb.toString());
-                        sb.setLength(0);
-                        continue;
-                    }
-                    else{
-                        sb.append(c);
-                    }
-                }
+                tokens = tokenize(body);
                 for(int i = 0; i < tokens.size(); i++){
                     if(i > 0)   System.out.print(" ");
                     System.out.print(tokens.get(i));
@@ -110,8 +139,9 @@ public class Main {
                 else    System.out.println("cd: " + originalPath + ": No such file or directory");
             }
             else{
-                String[] parts = command.trim().split("\\s+");
-                String path = findExecutable(parts[0]);
+                // String[] parts = command.trim().split("\\s+");
+                List<String> parts = tokenize(command);
+                String path = findExecutable(parts.getFirst());
                if(path == null)   System.out.println(command+": command not found");
                else{
                 // parts[0] = path;
