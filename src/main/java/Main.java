@@ -72,7 +72,18 @@ public class Main {
                 }
             }
             else if(DQ == true && SQ == false){
-                if(c == '"'){
+                if(c == '\\' && backSlash == false){
+                    backSlash = true;
+                    continue;
+                }
+                else if(backSlash){
+                    if(c == '\\' || c == '"'){
+                        backSlash = false;
+                        sb.append(c);
+                        continue;
+                    }
+                }
+                else if(c == '"'){
                     DQ = false;
                     continue;
                 }
