@@ -19,29 +19,61 @@ public class Main {
 
     private static List<String> tokenize(String body){
         boolean SQ = false;   //Single Quote Marker
+        boolean DQ = false;   //Double Quote Marker
         char[] ch = body.toCharArray();
+        boolean tokenCheck = false;
         List<String> tokens = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
         for(char c : ch){
-            if(c == '\'' && SQ == false){
-                SQ = true;
-                continue;
+            if(SQ == false && DQ == false){
+                if(c == ' '){
+                    if(sb.length() > 0){
+                        tokens.add(sb.toString());
+                        tokenCheck = false;
+                        sb.setLength(0);
+                    }
+                    continue;
+                }
+                else if(c == '\''){
+                    SQ = true;
+                    tokenCheck = true;
+                    continue;
+                }
+                else if(c =='"'){
+                    DQ = true;
+                    tokenCheck = true;
+                    continue;
+                }
+                else if(c == ' ' && sb.length() == 0)   continue;
+                else{
+                    sb.append(c);
+                    continue;
+                }
             }
-            else if(c == '\'' && SQ == true){
-                SQ = false;
-                continue;
+            else if(SQ == true && DQ == false){
+                if(c == '\''){
+                    SQ = false;
+                    continue;
+                }
+                else{
+                    sb.append(c);
+                    continue;
+                }
             }
-            else if(c == ' ' && SQ == false){
-                if(sb.length() > 0)
-                tokens.add(sb.toString());
-                sb.setLength(0);
-                continue;
-            }
-            else{
-                sb.append(c);
+            else if(DQ == true && SQ == false){
+                if(c == '"'){
+                    DQ = false;
+                    continue;
+                }
+                else{
+                    sb.append(c);
+                    continue;
+                }
             }
         }
-        if(sb.length() > 0)     tokens.add(sb.toString());
+        if(sb.length() > 0 || tokenCheck){
+            tokens.add(sb.toString());
+        }
         return tokens;
     }
 
