@@ -21,32 +21,41 @@ public class Main {
         boolean SQ = false;   //Single Quote Marker
         boolean DQ = false;   //Double Quote Marker
         char[] ch = body.toCharArray();
-        boolean tokenCheck = false;
+        boolean tokenStarted = false;
+        boolean backSlash = false;
         List<String> tokens = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
         for(char c : ch){
             if(SQ == false && DQ == false){
-                if(c == ' '){
-                    if(sb.length() > 0){
+                if(c == '\\' && backSlash == false){
+                    backSlash = true;
+                    continue;
+                }
+                else if(backSlash){
+                    sb.append(c);
+                    continue;
+                }
+                else if(c == ' '){
+                    if(tokenStarted){
                         tokens.add(sb.toString());
-                        tokenCheck = false;
+                        tokenStarted = false;
                         sb.setLength(0);
                     }
                     continue;
                 }
                 else if(c == '\''){
                     SQ = true;
-                    tokenCheck = true;
+                    tokenStarted = true;
                     continue;
                 }
                 else if(c =='"'){
                     DQ = true;
-                    tokenCheck = true;
+                    tokenStarted = true;
                     continue;
                 }
-                else if(c == ' ' && sb.length() == 0)   continue;
                 else{
                     sb.append(c);
+                    tokenStarted = true;
                     continue;
                 }
             }
@@ -57,6 +66,7 @@ public class Main {
                 }
                 else{
                     sb.append(c);
+                    tokenStarted = true;
                     continue;
                 }
             }
@@ -67,11 +77,12 @@ public class Main {
                 }
                 else{
                     sb.append(c);
+                    tokenStarted = true;
                     continue;
                 }
             }
         }
-        if(sb.length() > 0 || tokenCheck){
+        if(tokenStarted){
             tokens.add(sb.toString());
         }
         return tokens;
