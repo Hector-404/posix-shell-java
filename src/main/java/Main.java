@@ -33,6 +33,7 @@ public class Main {
                 }
                 else if(backSlash){
                     sb.append(c);
+                    backSlash = false;
                     continue;
                 }
                 else if(c == ' '){
