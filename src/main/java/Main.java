@@ -222,6 +222,7 @@ public class Main {
     }
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
+        outer:
         while(true){
             System.out.print("$ ");
             String command = sc.nextLine();
@@ -270,7 +271,26 @@ public class Main {
                if(path == null)   System.out.println(command+": command not found");
                else{
                     // parts.set(0, path);
+
+                    File file = null;
+                    if(parts.contains(">")){
+                        while(parts.contains(">")){
+                            int index = parts.indexOf(">");
+                            if(index + 1 >= parts.size()){
+                                System.err.println("syntax error: expected filename after '>'");
+                                continue outer;
+                            }
+                            String location = parts.get(index + 1);
+                            file = new File(location);
+                            parts.remove(index + 1);
+                            parts.remove(index);
+                        }
+                    }
+
                     ProcessBuilder pb = new ProcessBuilder(parts);  //Prepares information needed to launch another program
+                    if(file != null){
+                        pb.redirectOutput(file);
+                    }
                     pb.inheritIO();
 
                     Process process = pb.start();   //Java starts the executable and gives you a Process object
