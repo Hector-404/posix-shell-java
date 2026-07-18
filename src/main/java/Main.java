@@ -291,7 +291,9 @@ public class Main {
                     if(file != null){
                         pb.redirectOutput(file);
                     }
-                    pb.inheritIO();
+                    else{
+                        pb.inheritIO();
+                    }
 
                     Process process = pb.start();   //Java starts the executable and gives you a Process object
                     process.waitFor();
