@@ -3,6 +3,8 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -16,6 +18,96 @@ public class Main {
         "pwd",
         "cd"
     );
+    private static void runType(String arguments){
+        List<String> tokens = tokenize(arguments);
+        for(String s : tokens){
+            if(builtins.contains(s))
+                    System.out.println(s + " is a shell builtin");
+            else{
+                String path = findExecutable(s);
+                if(path == null)   System.out.println(s + ": not found");
+                else    System.out.println(s + " is " + path); 
+            }
+        }
+    }
+
+    private static void runExit(){
+        System.exit(0);
+    }
+
+    private static void runPwd(){
+        System.out.println(System.getProperty("user.dir"));     //Prints the current working directory (CWD) of your Java program
+    }
+
+    private static void runCd(String path){
+        String originalPath = path;
+                if(path.startsWith("~")){
+                    // !!! IMPORTANT
+                    // '~' is expanded using the HOME environment variable, not Java's user.home property.
+                    // Real Unix shells use HOME, so use System.getenv("HOME"), not System.getProperty("user.home").
+
+                    // For `cd ~`, use System.getenv("HOME").
+                    // CodeCrafters changes the HOME environment variable during tests.
+                    // System.getProperty("user.home") may still point to the JVM's original home directory, causing tests to fail.
+                    
+                    path = System.getenv("HOME") + path.substring(1);
+                }
+                /* 
+                File dir = new File(path);
+                if(dir.exists() && dir.isDirectory() && dir.isAbsolute()){
+                    System.setProperty("user.dir", dir.getAbsolutePath());
+                }
+                else    System.out.println("cd: " + path + ": No such file or directory");
+                */
+
+                Path current  = Paths.get(System.getProperty("user.dir"));
+                Path target = current.resolve(path).normalize();
+                if(Files.exists(target) && Files.isDirectory(target)){
+                    System.setProperty("user.dir", target.toString());
+                }
+                else    System.out.println("cd: " + originalPath + ": No such file or directory");
+    }
+
+    private static void runEcho(String body){
+        List<String> tokens = tokenize(body);
+        if(tokens.contains(">")){
+            File file = null;
+            while(tokens.contains(">")){
+                int index = tokens.indexOf(">");
+                if (index + 1 >= tokens.size()) {
+                System.err.println("syntax error: expected filename after '>'");
+                return;
+                }
+                String location = tokens.get(index + 1);
+                file = new File(location);
+                // try {
+                //     new PrintWriter(file).close();
+                // } catch (FileNotFoundException e) {
+                //     System.err.println(e.getMessage());
+                //     return;
+                // }
+                tokens.remove(index + 1);
+                tokens.remove(index);
+            }
+            try (PrintWriter out = new PrintWriter(file)) {
+                for (int i = 0; i < tokens.size(); i++) {
+                    if (i > 0) out.print(" ");
+                    out.print(tokens.get(i));
+                }
+                out.println();
+            }
+            catch (FileNotFoundException e) {
+                System.err.println(e.getMessage());
+            }
+        }
+        else{
+            for(int i = 0; i < tokens.size(); i++){
+                if(i > 0)   System.out.print(" ");
+                System.out.print(tokens.get(i));
+                }
+            System.out.println();
+        }
+    }
 
     private static List<String> tokenize(String body){
         boolean SQ = false;   //Single Quote Marker
@@ -25,7 +117,8 @@ public class Main {
         boolean backSlash = false;
         List<String> tokens = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
-        for(char c : ch){
+        for(int i = 0; i < ch.length; i++){
+            char c = ch[i];
             if(SQ == false && DQ == false){
                 if(c == '\\' && backSlash == false){
                     backSlash = true;
@@ -34,6 +127,19 @@ public class Main {
                 else if(backSlash){
                     sb.append(c);
                     backSlash = false;
+                    continue;
+                }
+                else if(c == '>' || (c == '1' && i+1 < ch.length && ch[i+1] == '>')){
+                    if(c == '1'){
+                        i++;
+                        c = '>';
+                    }
+                    if(tokenStarted){
+                        tokens.add(sb.toString());
+                        sb.setLength(0);
+                    }
+                    tokens.add(">");
+                    tokenStarted = false;
                     continue;
                 }
                 else if(c == ' '){
@@ -119,81 +225,44 @@ public class Main {
         while(true){
             System.out.print("$ ");
             String command = sc.nextLine();
-            if(command.equals("exit"))
-                break;
-            else if(command.startsWith("type ")){
-                String body = command.substring(5);
-                if(builtins.contains(body))
-                    System.out.println(body + " is a shell builtin");
-                else{
-                    String path = findExecutable(body);
-                    if(path == null)   System.out.println(body + ": not found");
-                    else    System.out.println(body + " is " + path); 
-                }
+            if(command.equals("exit")){
+                sc.close();
+                runExit();
             }
+            else if(command.startsWith("type "))
+                runType(command.substring(5));
             else if(command.startsWith("echo ")){
-                String body = command.substring(5);
-                // boolean SQ = false;   //Single Quote Marker
-                // char[] ch = body.toCharArray();
-                // List<String> tokens = new ArrayList<>();
-                // StringBuilder sb = new StringBuilder();
-                // for(char c : ch){
-                //     if(c == '\'' && SQ == false){
-                //         SQ = true;
-                //         continue;
-                //     }
-                //     else if(c == '\'' && SQ == true){
-                //         SQ = false;
-                //         continue;
-                //     }
-                //     else if(c == ' ' && SQ == false){
-                //         if(sb.length() == 0)    continue;
-                //         tokens.add(sb.toString());
-                //         sb.setLength(0);
-                //         continue;
-                //     }
-                //     else{
-                //         sb.append(c);
-                //     }
-                // }
+                runEcho(command.substring(5));
+                /* 
+                boolean SQ = false;   //Single Quote Marker
+                char[] ch = body.toCharArray();
                 List<String> tokens = new ArrayList<>();
-                tokens = tokenize(body);
-                for(int i = 0; i < tokens.size(); i++){
-                    if(i > 0)   System.out.print(" ");
-                    System.out.print(tokens.get(i));
+                StringBuilder sb = new StringBuilder();
+                for(char c : ch){
+                    if(c == '\'' && SQ == false){
+                        SQ = true;
+                        continue;
+                    }
+                    else if(c == '\'' && SQ == true){
+                        SQ = false;
+                        continue;
+                    }
+                    else if(c == ' ' && SQ == false){
+                        if(sb.length() == 0)    continue;
+                        tokens.add(sb.toString());
+                        sb.setLength(0);
+                        continue;
+                    }
+                    else{
+                        sb.append(c);
+                    }
                 }
-                System.out.println();
+                */
             }
-            else if(command.equals("pwd")){
-                System.out.println(System.getProperty("user.dir"));     //Prints the current working directory (CWD) of your Java program
-            }
-            else if(command.startsWith("cd ")){
-                String path = command.substring(3);
-                String originalPath = path;
-                if(path.startsWith("~")){
-                    // !!! IMPORTANT
-                    // '~' is expanded using the HOME environment variable, not Java's user.home property.
-                    // Real Unix shells use HOME, so use System.getenv("HOME"), not System.getProperty("user.home").
-
-                    // For `cd ~`, use System.getenv("HOME").
-                    // CodeCrafters changes the HOME environment variable during tests.
-                    // System.getProperty("user.home") may still point to the JVM's original home directory, causing tests to fail.
-                    
-                    path = System.getenv("HOME") + path.substring(1);
-                }
-                // File dir = new File(path);
-                // if(dir.exists() && dir.isDirectory() && dir.isAbsolute()){
-                //     System.setProperty("user.dir", dir.getAbsolutePath());
-                // }
-                // else    System.out.println("cd: " + path + ": No such file or directory");
-
-                Path current  = Paths.get(System.getProperty("user.dir"));
-                Path target = current.resolve(path).normalize();
-                if(Files.exists(target) && Files.isDirectory(target)){
-                    System.setProperty("user.dir", target.toString());
-                }
-                else    System.out.println("cd: " + originalPath + ": No such file or directory");
-            }
+            else if(command.equals("pwd"))
+                runPwd();
+            else if(command.startsWith("cd "))
+                runCd(command.substring(3));
             else{
                 // String[] parts = command.trim().split("\\s+");
                 List<String> parts = tokenize(command);
@@ -209,7 +278,5 @@ public class Main {
                }
             }
         }
-        sc.close();
-
     }
 }
