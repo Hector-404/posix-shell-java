@@ -290,6 +290,7 @@ public class Main {
                     ProcessBuilder pb = new ProcessBuilder(parts);  //Prepares information needed to launch another program
                     if(file != null){
                         pb.redirectOutput(file);
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
                     else{
                         pb.inheritIO();
