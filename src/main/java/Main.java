@@ -18,11 +18,39 @@ public class Main {
         "pwd",
         "cd"
     );
-    private static void runType(String arguments){
-        List<String> tokens = tokenize(arguments);
-        for(String s : tokens){
-            if(builtins.contains(s))
-                    System.out.println(s + " is a shell builtin");
+
+    private static RedirectInfo parseRedirects(List<String> tokens){
+        RedirectInfo info = new RedirectInfo();
+        info.args = new ArrayList<>(tokens);
+        if(info.args.contains(">")){
+            int index = info.args.indexOf(">");
+            while(info.args.contains(">")){
+                index = info.args.indexOf(">");
+                if(index + 1 >= info.args.size()){
+                    throw new IllegalArgumentException("syntax error: expected filename after '>'");
+                }
+                info.stdoutFile = new File(info.args.get(index + 1));
+                info.args.remove(index + 1);
+                info.args.remove(index);
+            }
+        }
+        if(info.args.contains("2>")){
+            int index = info.args.indexOf("2>");
+            if(index + 1 >= info.args.size()){
+                throw new IllegalArgumentException("syntax error: expected filename after '2>'");
+            }
+            info.stderrFile = new File(info.args.get(index + 1));
+            info.args.remove(index + 1);
+            info.args.remove(index);
+        }
+        return info;
+    }
+
+    private static void runType(RedirectInfo info){
+        for(String s : info.args){
+            if(builtins.contains(s)){
+                System.out.println(s + " is a shell builtin");
+            }
             else{
                 String path = findExecutable(s);
                 if(path == null)   System.out.println(s + ": not found");
@@ -65,46 +93,40 @@ public class Main {
                 if(Files.exists(target) && Files.isDirectory(target)){
                     System.setProperty("user.dir", target.toString());
                 }
-                else    System.out.println("cd: " + originalPath + ": No such file or directory");
+                else    System.err.println("cd: " + originalPath + ": No such file or directory");
     }
 
-    private static void runEcho(String body){
-        List<String> tokens = tokenize(body);
-        if(tokens.contains(">")){
-            File file = null;
-            while(tokens.contains(">")){
-                int index = tokens.indexOf(">");
-                if (index + 1 >= tokens.size()) {
-                System.err.println("syntax error: expected filename after '>'");
+    private static void runEcho(RedirectInfo info){
+        // List<String> tokens = tokenize(body);
+        // int redirect = reDirectCategoriser(body);
+        if(info.stderrFile != null){
+            try(PrintWriter out = new PrintWriter(info.stderrFile)){}
+            catch(Exception e){
+                System.err.println(e.getMessage());
                 return;
-                }
-                String location = tokens.get(index + 1);
-                file = new File(location);
-                // try {
-                //     new PrintWriter(file).close();
-                // } catch (FileNotFoundException e) {
-                //     System.err.println(e.getMessage());
-                //     return;
-                // }
-                tokens.remove(index + 1);
-                tokens.remove(index);
             }
-            try (PrintWriter out = new PrintWriter(file)) {
-                for (int i = 0; i < tokens.size(); i++) {
-                    if (i > 0) out.print(" ");
-                    out.print(tokens.get(i));
+        }
+        if(info.stdoutFile != null){
+            try(PrintWriter out = new PrintWriter(info.stdoutFile)){
+                for(int i = 0; i < info.args.size(); i++){
+                    if(i > 0){
+                        out.print(" ");
+                    }
+                    out.print(info.args.get(i));
                 }
                 out.println();
             }
-            catch (FileNotFoundException e) {
+            catch(Exception e){
                 System.err.println(e.getMessage());
             }
         }
         else{
-            for(int i = 0; i < tokens.size(); i++){
-                if(i > 0)   System.out.print(" ");
-                System.out.print(tokens.get(i));
+            for(int i = 0; i < info.args.size(); i++){
+                if(i > 0){
+                    System.out.print(" ");
                 }
+                System.out.print(info.args.get(i));
+            }
             System.out.println();
         }
     }
@@ -139,6 +161,16 @@ public class Main {
                         sb.setLength(0);
                     }
                     tokens.add(">");
+                    tokenStarted = false;
+                    continue;
+                }
+                else if( c == '2' && i+1 < ch.length && ch[i+1] == '>'){
+                    i++;
+                    if(tokenStarted){
+                        tokens.add(sb.toString());
+                        sb.setLength(0);
+                    }
+                    tokens.add("2>");
                     tokenStarted = false;
                     continue;
                 }
@@ -220,20 +252,41 @@ public class Main {
 
         return null;
     }
+    
+    private static int reDirectCategoriser(String command){
+        List<String> tokens = tokenize(command);
+        if(tokens.contains(">")){
+            return 1;       //stdout
+        }
+        if(tokens.contains("2>")){
+            return 2;        //stderr
+        }
+        return 0;
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         outer:
         while(true){
             System.out.print("$ ");
             String command = sc.nextLine();
+            RedirectInfo info;
+            try{
+                info = parseRedirects(tokenize(command));
+            }
+            catch(IllegalArgumentException e){
+                System.err.println(e.getMessage());
+                continue;
+            }
             if(command.equals("exit")){
                 sc.close();
                 runExit();
             }
-            else if(command.startsWith("type "))
-                runType(command.substring(5));
+            else if(command.startsWith("type ")){
+                runType(info);
+            }
             else if(command.startsWith("echo ")){
-                runEcho(command.substring(5));
+                runEcho(info);
                 /* 
                 boolean SQ = false;   //Single Quote Marker
                 char[] ch = body.toCharArray();
@@ -286,11 +339,28 @@ public class Main {
                             parts.remove(index);
                         }
                     }
+                    else if(parts.contains("2>")){
+                        int index = parts.indexOf("2>");
+                        if(index + 1 >= parts.size()){
+                            System.err.println("syntax error: expected filename after '>'");
+                            continue outer;
+                        }
+                        String location = parts.get(index + 1);
+                        file = new File(location);
+                        parts.remove(index + 1);
+                        parts.remove(index);
+                    }
 
+                    int redicect = reDirectCategoriser(command);
                     ProcessBuilder pb = new ProcessBuilder(parts);  //Prepares information needed to launch another program
                     if(file != null){
-                        pb.redirectOutput(file);
-                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                        if(redicect == 1){
+                            pb.redirectOutput(file);
+                            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+                        }
+                        else if(redicect == 2){
+                            pb.redirectError(file);
+                        }
                     }
                     else{
                         pb.inheritIO();
