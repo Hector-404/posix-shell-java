@@ -272,7 +272,7 @@ public class Main {
             String command = sc.nextLine();
             RedirectInfo info;
             try{
-                info = parseRedirects(tokenize(command));
+                info = parseRedirects(tokenize(command.substring(command.indexOf(" ") + 1)));
             }
             catch(IllegalArgumentException e){
                 System.err.println(e.getMessage());
