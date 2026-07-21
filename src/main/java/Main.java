@@ -274,6 +274,16 @@ public class Main {
                     tokenStarted = false;
                     continue;
                 }
+                else if( c == '2' && i+2 < ch.length && ch[i+1] == '>' && ch[i+2] == '>'){
+                    i += 2;
+                    if(tokenStarted){
+                        tokens.add(sb.toString());
+                        sb.setLength(0);
+                    }
+                    tokens.add("2>>");
+                    tokenStarted = false;
+                    continue;
+                }
                 else if(c == ' '){
                     if(tokenStarted){
                         tokens.add(sb.toString());
