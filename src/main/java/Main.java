@@ -1,9 +1,22 @@
+//JLine
+import org.jline.reader.Candidate;
+import org.jline.reader.Completer;
+import org.jline.reader.EndOfFileException;
+import org.jline.reader.LineReader;
+import org.jline.reader.LineReaderBuilder;
+import org.jline.reader.ParsedLine;
+import org.jline.reader.UserInterruptException;
+import org.jline.terminal.Terminal;
+import org.jline.terminal.TerminalBuilder;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
+// import java.util.Scanner;
+// import java.util.Scanner;
 import java.util.Set;
 import java.io.File;
 import java.io.FileWriter;
+import java.io.IOException;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
@@ -19,6 +32,8 @@ public class Main {
         "pwd",
         "cd"
     );
+
+    private static Terminal terminal;
 
     private static RedirectInfo parseRedirects(List<String> tokens){
         RedirectInfo info = new RedirectInfo();
@@ -109,6 +124,12 @@ public class Main {
     }
 
     private static void runExit(){
+        try{
+            terminal.close();
+        }
+        catch(IOException e){
+            System.err.println("warning: failed to close terminal cleanly: " + e.getMessage());
+        }
         System.exit(0);
     }
 
@@ -375,11 +396,29 @@ public class Main {
     // }
 
     public static void main(String[] args) throws Exception {
-        Scanner sc = new Scanner(System.in);
+        // Scanner sc = new Scanner(System.in);
+
+        //JLine
+        terminal = TerminalBuilder.builder().system(true).build();
+        LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).build();
+
         outer:
         while(true){
-            System.out.print("$ ");
-            String command = sc.nextLine();
+            // System.out.print("$ ");
+            // String command = sc.nextLine();
+            String command;
+            try{
+                command = reader.readLine("$ ");
+            }
+            catch(UserInterruptException e){
+                continue;   //Ctrl+C pressed — just show a new prompt
+            }
+            catch(EndOfFileException e){
+                break;
+            }
+            command = command.trim();
+            if(command.isEmpty())   continue;
+
             List<String> t = tokenize(command);
             t.remove(0);
             RedirectInfo info;
@@ -391,7 +430,6 @@ public class Main {
                 continue;
             }
             if(command.equals("exit")){
-                sc.close();
                 runExit();
             }
             else if(command.startsWith("type ")){
