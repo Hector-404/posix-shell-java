@@ -365,7 +365,7 @@ public class Main {
 
 
                     // int redicect = reDirectCategoriser(command);
-                    info.args.addFirst(com);
+                    info.args.addFirst(path);
                     ProcessBuilder pb = new ProcessBuilder(info.args);  //Prepares information needed to launch another program
                     if(info.stdoutFile != null){
                         pb.redirectOutput(info.stdoutFile);
