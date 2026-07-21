@@ -177,7 +177,7 @@ public class Main {
         }
         if(info.stdoutFile != null){
             if(info.stdoutAppend){
-                try(PrintWriter out = new PrintWriter(new FileWriter(info.stderrFile,true))){
+                try(PrintWriter out = new PrintWriter(new FileWriter(info.stdoutFile,true))){
                     for(int i = 0; i < info.args.size(); i++){
                         if(i > 0){
                             out.print(" ");
