@@ -236,7 +236,7 @@ public class Main {
                     backSlash = false;
                     continue;
                 }
-                else if(c == '>' || (c == '1' && i+2 < ch.length && ch[i+1] == '>' && ch[i+2] != '>')){
+                else if((c == '>' && i+1 < ch.length && ch[i+1] != '>') || (c == '1' && i+2 < ch.length && ch[i+1] == '>' && ch[i+2] != '>')){
                     if(c == '1'){
                         i++;
                         c = '>';
