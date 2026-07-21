@@ -376,8 +376,8 @@ public class Main {
                     if(info.stdoutFile == null && info.stderrFile == null){
                         pb.inheritIO();
                     }
-                    System.err.println(info.args);
-                    System.err.println("cwd = " + System.getProperty("user.dir"));
+                    // System.err.println(info.args);
+                    // System.err.println("cwd = " + System.getProperty("user.dir"));
                     Process process = pb.start();   //Java starts the executable and gives you a Process object
                     process.waitFor();
                }
