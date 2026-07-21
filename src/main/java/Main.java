@@ -3,6 +3,7 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.Set;
 import java.io.File;
+import java.io.FileWriter;
 // import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
@@ -40,6 +41,32 @@ public class Main {
                 index = info.args.indexOf("2>");
                 if(index + 1 >= info.args.size()){
                     throw new IllegalArgumentException("syntax error: expected filename after '2>'");
+                }
+                info.stderrFile = new File(info.args.get(index + 1));
+                info.args.remove(index + 1);
+                info.args.remove(index);
+            }
+        }
+        if(info.args.contains(">>")){
+            info.stdoutAppend = true;
+            int index = info.args.indexOf(">>");
+            while(info.args.contains(">>")){
+                index = info.args.indexOf(">>");
+                if(index + 1 >= info.args.size()){
+                    throw new IllegalArgumentException("syntax error: expected filename after '>>'");
+                }
+                info.stdoutFile = new File(info.args.get(index + 1));
+                info.args.remove(index + 1);
+                info.args.remove(index);
+            }
+        }
+        if(info.args.contains("2>>")){
+            int index = info.args.indexOf("2>>");
+            info.stderrAppend = true;
+            while(info.args.contains("2>>")){
+                index = info.args.indexOf("2>>");
+                if(index + 1 >= info.args.size()){
+                    throw new IllegalArgumentException("syntax error: expected filename after '2>>'");
                 }
                 info.stderrFile = new File(info.args.get(index + 1));
                 info.args.remove(index + 1);
@@ -135,24 +162,47 @@ public class Main {
         // List<String> tokens = tokenize(body);
         // int redirect = reDirectCategoriser(body);
         if(info.stderrFile != null){
-            try(PrintWriter out = new PrintWriter(info.stderrFile)){}
+            if(info.stderrAppend){
+                try(PrintWriter err = new PrintWriter(new FileWriter(info.stderrFile,true))){}
+            catch(Exception e){
+                System.err.println(e.getMessage());
+                return;
+            }
+            }
+            try(PrintWriter err = new PrintWriter(info.stderrFile)){}
             catch(Exception e){
                 System.err.println(e.getMessage());
                 return;
             }
         }
         if(info.stdoutFile != null){
-            try(PrintWriter out = new PrintWriter(info.stdoutFile)){
-                for(int i = 0; i < info.args.size(); i++){
-                    if(i > 0){
-                        out.print(" ");
+            if(info.stdoutAppend){
+                try(PrintWriter out = new PrintWriter(new FileWriter(info.stderrFile,true))){
+                    for(int i = 0; i < info.args.size(); i++){
+                        if(i > 0){
+                            out.print(" ");
+                        }
+                        out.print(info.args.get(i));
                     }
-                    out.print(info.args.get(i));
+                    out.println();
                 }
-                out.println();
+                catch(Exception e){
+                    System.err.println(e.getMessage());
+                }
             }
-            catch(Exception e){
-                System.err.println(e.getMessage());
+            else{
+                try(PrintWriter out = new PrintWriter(info.stdoutFile)){
+                    for(int i = 0; i < info.args.size(); i++){
+                        if(i > 0){
+                            out.print(" ");
+                        }
+                        out.print(info.args.get(i));
+                    }
+                    out.println();
+                }
+                catch(Exception e){
+                    System.err.println(e.getMessage());
+                }
             }
         }
         else{
@@ -186,7 +236,7 @@ public class Main {
                     backSlash = false;
                     continue;
                 }
-                else if(c == '>' || (c == '1' && i+1 < ch.length && ch[i+1] == '>')){
+                else if(c == '>' || (c == '1' && i+2 < ch.length && ch[i+1] == '>' && ch[i+2] != '>')){
                     if(c == '1'){
                         i++;
                         c = '>';
@@ -199,7 +249,22 @@ public class Main {
                     tokenStarted = false;
                     continue;
                 }
-                else if( c == '2' && i+1 < ch.length && ch[i+1] == '>'){
+                else if((c == '>' && i + 1 < ch.length && ch[i+1] == '>') || (c == '1' && i + 2 < ch.length && ch[i+1] == '>' && ch[i+2] == '>')){
+                    if(c == '1'){
+                        i += 2;
+                    }
+                    else{
+                        i++;
+                    }
+                    if(tokenStarted){
+                        tokens.add(sb.toString());
+                        sb.setLength(0);
+                    }
+                    tokens.add(">>");
+                    tokenStarted = false;
+                    continue;
+                }
+                else if( c == '2' && i+2 < ch.length && ch[i+1] == '>' && ch[i+2] != '>'){
                     i++;
                     if(tokenStarted){
                         tokens.add(sb.toString());

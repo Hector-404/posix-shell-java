@@ -6,9 +6,13 @@ public class RedirectInfo {
     List<String> args;
     File stdoutFile;
     File stderrFile;
+    boolean stdoutAppend;
+    boolean stderrAppend;
     RedirectInfo(){
         args = new ArrayList<>();
         stdoutFile = null;
         stderrFile = null;
+        stdoutAppend = false;
+        stderrAppend = false;
     }
 }
