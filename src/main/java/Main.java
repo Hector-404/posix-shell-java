@@ -367,15 +367,22 @@ public class Main {
                     // int redicect = reDirectCategoriser(command);
                     info.args.addFirst(path);
                     ProcessBuilder pb = new ProcessBuilder(info.args);  //Prepares information needed to launch another program
+                    pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
                     if(info.stdoutFile != null){
                         pb.redirectOutput(info.stdoutFile);
+                    }
+                    else{
+                        pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                     }
                     if(info.stderrFile != null){
                         pb.redirectError(info.stderrFile);
                     }
-                    if(info.stdoutFile == null && info.stderrFile == null){
-                        pb.inheritIO();
+                    else{
+                        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
+                    // if(info.stdoutFile == null && info.stderrFile == null){
+                    //     pb.inheritIO();
+                    // }
                     // System.err.println(info.args);
                     // System.err.println("cwd = " + System.getProperty("user.dir"));
                     Process process = pb.start();   //Java starts the executable and gives you a Process object
