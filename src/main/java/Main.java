@@ -351,6 +351,13 @@ public class Main {
                         sb.append(c);
                         continue;
                     }
+                    else{
+                        sb.append('\\');
+                        sb.append(c);              // not a recognized escape -> keep both chars literally
+                    }
+                    backSlash = false;
+                    tokenStarted = true;
+                    continue;
                 }
                 else if(c == '"'){
                     DQ = false;
