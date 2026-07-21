@@ -36,25 +36,47 @@ public class Main {
         }
         if(info.args.contains("2>")){
             int index = info.args.indexOf("2>");
-            if(index + 1 >= info.args.size()){
-                throw new IllegalArgumentException("syntax error: expected filename after '2>'");
+            while(info.args.contains("2>")){
+                index = info.args.indexOf("2>");
+                if(index + 1 >= info.args.size()){
+                    throw new IllegalArgumentException("syntax error: expected filename after '2>'");
+                }
+                info.stderrFile = new File(info.args.get(index + 1));
+                info.args.remove(index + 1);
+                info.args.remove(index);
             }
-            info.stderrFile = new File(info.args.get(index + 1));
-            info.args.remove(index + 1);
-            info.args.remove(index);
         }
         return info;
     }
 
     private static void runType(RedirectInfo info){
-        for(String s : info.args){
-            if(builtins.contains(s)){
-                System.out.println(s + " is a shell builtin");
+        if(info.stdoutFile != null){
+            try(PrintWriter out = new PrintWriter(info.stdoutFile)){
+                for(String s : info.args){
+                    if(builtins.contains(s)){
+                        out.println(s + " is a shell builtin");
+                    }
+                    else{
+                    String path = findExecutable(s);
+                    if(path == null)   out.println(s + ": not found");
+                    else    out.println(s + " is " + path); 
+                    }
+                }
             }
-            else{
-                String path = findExecutable(s);
-                if(path == null)   System.out.println(s + ": not found");
-                else    System.out.println(s + " is " + path); 
+            catch(Exception e){
+                System.out.println(e.getMessage());
+            }
+        }
+        else{
+            for(String s : info.args){
+                if(builtins.contains(s)){
+                    System.out.println(s + " is a shell builtin");
+                }
+                else{
+                    String path = findExecutable(s);
+                    if(path == null)   System.out.println(s + ": not found");
+                    else    System.out.println(s + " is " + path); 
+                }
             }
         }
     }
@@ -67,33 +89,46 @@ public class Main {
         System.out.println(System.getProperty("user.dir"));     //Prints the current working directory (CWD) of your Java program
     }
 
-    private static void runCd(String path){
-        String originalPath = path;
-                if(path.startsWith("~")){
-                    // !!! IMPORTANT
-                    // '~' is expanded using the HOME environment variable, not Java's user.home property.
-                    // Real Unix shells use HOME, so use System.getenv("HOME"), not System.getProperty("user.home").
+    private static void runCd(RedirectInfo info){
+        String path = info.args.getFirst();
+        if(path.startsWith("~")){
+            // !!! IMPORTANT
+            // '~' is expanded using the HOME environment variable, not Java's user.home property.
+            // Real Unix shells use HOME, so use System.getenv("HOME"), not System.getProperty("user.home").
 
-                    // For `cd ~`, use System.getenv("HOME").
-                    // CodeCrafters changes the HOME environment variable during tests.
-                    // System.getProperty("user.home") may still point to the JVM's original home directory, causing tests to fail.
+            // For `cd ~`, use System.getenv("HOME").
+            // CodeCrafters changes the HOME environment variable during tests.
+            // System.getProperty("user.home") may still point to the JVM's original home directory, causing tests to fail.
                     
-                    path = System.getenv("HOME") + path.substring(1);
+            path = System.getenv("HOME") + path.substring(1);
+        }
+        Path current  = Paths.get(System.getProperty("user.dir"));
+        Path target = current.resolve(path).normalize();
+        PrintWriter err = null;
+        try{
+            if(info.stderrFile != null){
+                err = new PrintWriter(info.stderrFile);
+            }
+            if(Files.exists(target) && Files.isDirectory(target)){
+                System.setProperty("user.dir", target.toString());
+            }
+            else{
+                if(err != null){
+                    err.println("cd: " + info.args.getFirst() + ": No such file or directory");
                 }
-                /* 
-                File dir = new File(path);
-                if(dir.exists() && dir.isDirectory() && dir.isAbsolute()){
-                    System.setProperty("user.dir", dir.getAbsolutePath());
+                else{
+                    System.err.println("cd: " + info.args.getFirst() + ": No such file or directory");
                 }
-                else    System.out.println("cd: " + path + ": No such file or directory");
-                */
-
-                Path current  = Paths.get(System.getProperty("user.dir"));
-                Path target = current.resolve(path).normalize();
-                if(Files.exists(target) && Files.isDirectory(target)){
-                    System.setProperty("user.dir", target.toString());
-                }
-                else    System.err.println("cd: " + originalPath + ": No such file or directory");
+            }
+        }
+        catch(Exception e){
+            System.err.println(e.getMessage());
+        }
+        finally{
+            if(err != null){
+                err.close();
+            }
+        }
     }
 
     private static void runEcho(RedirectInfo info){
@@ -253,16 +288,16 @@ public class Main {
         return null;
     }
     
-    private static int reDirectCategoriser(String command){
-        List<String> tokens = tokenize(command);
-        if(tokens.contains(">")){
-            return 1;       //stdout
-        }
-        if(tokens.contains("2>")){
-            return 2;        //stderr
-        }
-        return 0;
-    }
+    // private static int reDirectCategoriser(String command){
+    //     List<String> tokens = tokenize(command);
+    //     if(tokens.contains(">")){
+    //         return 1;       //stdout
+    //     }
+    //     if(tokens.contains("2>")){
+    //         return 2;        //stderr
+    //     }
+    //     return 0;
+    // }
 
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
@@ -313,56 +348,32 @@ public class Main {
                 }
                 */
             }
-            else if(command.equals("pwd"))
+            else if(command.equals("pwd")){
                 runPwd();
-            else if(command.startsWith("cd "))
-                runCd(command.substring(3));
+            }
+            else if(command.startsWith("cd ")){
+                runCd(info);
+            }
             else{
                 // String[] parts = command.trim().split("\\s+");
                 List<String> parts = tokenize(command);
-                String path = findExecutable(parts.getFirst());
+                String com = parts.getFirst();
+                String path = findExecutable(com);
                if(path == null)   System.out.println(command+": command not found");
                else{
                     // parts.set(0, path);
 
-                    File file = null;
-                    if(parts.contains(">")){
-                        while(parts.contains(">")){
-                            int index = parts.indexOf(">");
-                            if(index + 1 >= parts.size()){
-                                System.err.println("syntax error: expected filename after '>'");
-                                continue outer;
-                            }
-                            String location = parts.get(index + 1);
-                            file = new File(location);
-                            parts.remove(index + 1);
-                            parts.remove(index);
-                        }
-                    }
-                    else if(parts.contains("2>")){
-                        int index = parts.indexOf("2>");
-                        if(index + 1 >= parts.size()){
-                            System.err.println("syntax error: expected filename after '>'");
-                            continue outer;
-                        }
-                        String location = parts.get(index + 1);
-                        file = new File(location);
-                        parts.remove(index + 1);
-                        parts.remove(index);
-                    }
 
-                    int redicect = reDirectCategoriser(command);
-                    ProcessBuilder pb = new ProcessBuilder(parts);  //Prepares information needed to launch another program
-                    if(file != null){
-                        if(redicect == 1){
-                            pb.redirectOutput(file);
-                            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-                        }
-                        else if(redicect == 2){
-                            pb.redirectError(file);
-                        }
+                    // int redicect = reDirectCategoriser(command);
+                    info.args.addFirst(com);
+                    ProcessBuilder pb = new ProcessBuilder(info.args);  //Prepares information needed to launch another program
+                    if(info.stdoutFile != null){
+                        pb.redirectOutput(info.stdoutFile);
                     }
-                    else{
+                    if(info.stderrFile != null){
+                        pb.redirectError(info.stderrFile);
+                    }
+                    if(info.stdoutFile == null && info.stderrFile == null){
                         pb.inheritIO();
                     }
 
