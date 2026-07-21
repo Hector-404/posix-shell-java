@@ -305,9 +305,11 @@ public class Main {
         while(true){
             System.out.print("$ ");
             String command = sc.nextLine();
+            List<String> t = tokenize(command);
+            t.remove(0);
             RedirectInfo info;
             try{
-                info = parseRedirects(tokenize(command.substring(command.indexOf(" ") + 1)));
+                info = parseRedirects(t);
             }
             catch(IllegalArgumentException e){
                 System.err.println(e.getMessage());
