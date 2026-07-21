@@ -380,6 +380,7 @@ public class Main {
                         pb.redirectError(info.stderrFile);
                     }
                     else{
+                        info.args.set(0, com);
                         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
                     }
                     // if(info.stdoutFile == null && info.stderrFile == null){
