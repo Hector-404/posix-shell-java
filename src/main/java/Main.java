@@ -436,13 +436,23 @@ public class Main {
                     ProcessBuilder pb = new ProcessBuilder(info.args);  //Prepares information needed to launch another program
                     pb.redirectInput(ProcessBuilder.Redirect.INHERIT);
                     if(info.stdoutFile != null){
-                        pb.redirectOutput(info.stdoutFile);
+                        if(info.stdoutAppend){
+                            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(info.stdoutFile));
+                        }
+                        else{
+                            pb.redirectOutput(info.stdoutFile);
+                        }
                     }
                     else{
                         pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
                     }
                     if(info.stderrFile != null){
-                        pb.redirectError(info.stderrFile);
+                        if(info.stderrAppend){
+                            pb.redirectError(ProcessBuilder.Redirect.appendTo(info.stderrFile));
+                        }
+                        else{
+                            pb.redirectError(info.stderrFile);
+                        }
                     }
                     else{
                         info.args.set(0, com);
