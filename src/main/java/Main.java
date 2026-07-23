@@ -40,6 +40,10 @@ public class Main {
 
     private static Terminal terminal;
 
+    // class-level fields, next to terminal/reader
+    private static String lastTabWord = null;
+    private static int lastTabCursor = -1;
+
     private static void ringBell(LineReader reader) {
     Terminal terminal = reader.getTerminal();
     terminal.writer().write(7);
@@ -444,29 +448,26 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     List<Candidate> candidates = new ArrayList<>();
     new BuiltinCompleter().complete(reader, pl, candidates);
 
-    if (candidates.isEmpty()) {
-        ringBell(reader);
+    if (candidates.size() <= 1) {
+        reader.callWidget(LineReader.EXPAND_OR_COMPLETE);
+        lastTabWord = null;
         return true;
     }
 
     String word = pl.word();
-    String common = longestCommonPrefix(candidates); // implement: shared prefix across candidate values
+    boolean isRepeat = word.equals(lastTabWord) && reader.getBuffer().cursor() == lastTabCursor;
 
-    if (common.length() > word.length()) {
-        // there's more to insert unambiguously — let JLine do it normally
-        reader.callWidget(LineReader.EXPAND_OR_COMPLETE);
-    } else if (candidates.size() > 1) {
-        // fully ambiguous, nothing new to insert — ring bell ourselves
-        ringBell(reader);
+    if (isRepeat) {
+        reader.callWidget("possible-completions"); // raw widget name — avoids missing constant
+        lastTabWord = null;
     } else {
-        reader.callWidget(LineReader.EXPAND_OR_COMPLETE);
+        terminal.writer().write(7);
+        terminal.writer().flush();
+        lastTabWord = word;
+        lastTabCursor = reader.getBuffer().cursor();
     }
     return true;
 });
-
-reader.getKeyMaps().get(LineReader.MAIN).bind(
-    new Reference("custom-tab-complete"), KeyMap.ctrl('I') // TAB
-);
 
         outer:
         while(true){
