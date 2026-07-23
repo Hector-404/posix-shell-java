@@ -415,10 +415,7 @@ public class Main {
         LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).parser(parser).option(LineReader.Option.DISABLE_EVENT_EXPANSION, true).build();    // stop !-history + backslash stripping
         reader.option(LineReader.Option.AUTO_LIST, false);
         reader.option(LineReader.Option.LIST_AMBIGUOUS, false);
-        System.out.println("AUTO_LIST      = " + reader.isSet(LineReader.Option.AUTO_LIST));
-System.out.println("AUTO_MENU      = " + reader.isSet(LineReader.Option.AUTO_MENU));
-System.out.println("MENU_COMPLETE  = " + reader.isSet(LineReader.Option.MENU_COMPLETE));
-System.out.println("LIST_AMBIGUOUS = " + reader.isSet(LineReader.Option.LIST_AMBIGUOUS));
+        reader.option(LineReader.Option.AUTO_MENU, false);
         outer:
         while(true){
             // System.out.print("$ ");
