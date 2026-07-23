@@ -11,6 +11,8 @@ import org.jline.reader.impl.DefaultParser;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 
+import java.util.Collections;
+
 import org.jline.reader.Reference;
 import org.jline.terminal.Terminal;
 import org.jline.utils.InfoCmp;
@@ -458,7 +460,20 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     boolean isRepeat = word.equals(lastTabWord) && reader.getBuffer().cursor() == lastTabCursor;
 
     if (isRepeat) {
-        reader.callWidget("possible-completions"); // raw widget name — avoids missing constant
+        // --- THIS IS THE NEW/REPLACED PART ---
+        List<String> values = new ArrayList<>();
+        for (Candidate c : candidates) {
+            values.add(c.value());
+        }
+        Collections.sort(values);
+        String line = String.join("  ", values);
+
+        terminal.writer().println();
+        terminal.writer().println(line);
+        terminal.writer().flush();
+
+        reader.callWidget(LineReader.REDISPLAY);
+        // --- END NEW PART ---
         lastTabWord = null;
     } else {
         terminal.writer().write(7);
@@ -468,6 +483,7 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     }
     return true;
 });
+
 reader.getKeyMaps().get(LineReader.MAIN).bind(
     new Reference("custom-tab-complete"), KeyMap.ctrl('I')
 );
