@@ -468,6 +468,9 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     }
     return true;
 });
+reader.getKeyMaps().get(LineReader.MAIN).bind(
+    new Reference("custom-tab-complete"), KeyMap.ctrl('I')
+);
 
         outer:
         while(true){
