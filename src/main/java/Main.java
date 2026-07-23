@@ -471,7 +471,7 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
         terminal.writer().println();
         terminal.writer().println(line);
         terminal.writer().flush();
-        terminal.writer().print("$ " + reader.getBuffer().toString());
+        terminal.writer().print("$ " + reader.getBuffer().toString() + " ");
         // reader.callWidget(LineReader.REDISPLAY);
         // --- END NEW PART ---
         lastTabWord = null;
