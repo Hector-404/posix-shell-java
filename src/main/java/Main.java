@@ -350,10 +350,12 @@ public class Main {
                         backSlash = false;
                         sb.append(c);
                         continue;
-                    }
+                    }//echo "hello\"insidequotes"script\"
                     else{
                         sb.append('\\');
-                        sb.append(c);              // not a recognized escape -> keep both chars literally
+                                // I THINK I SHOULD ADD tokenstarted = true HERE
+                        sb.append(c);               // not a recognized escape -> keep both chars literally
+                        tokenStarted = true;
                     }
                     backSlash = false;
                     tokenStarted = true;
