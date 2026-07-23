@@ -440,7 +440,7 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
         // System.err.println("Terminal type: " + terminal.getType());
 
         reader.getWidgets().put("custom-tab-complete", () -> {
-    ParsedLine pl = reader.getParsedLine();
+    ParsedLine pl = parser.parse(reader.getBuffer().toString(), reader.getBuffer().cursor());
     List<Candidate> candidates = new ArrayList<>();
     new BuiltinCompleter().complete(reader, pl, candidates);
 
