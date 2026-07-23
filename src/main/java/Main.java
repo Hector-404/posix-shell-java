@@ -1,4 +1,5 @@
 //JLine
+import org.jline.keymap.KeyMap;
 import org.jline.reader.Candidate;
 import org.jline.reader.Completer;
 import org.jline.reader.EndOfFileException;
@@ -10,9 +11,12 @@ import org.jline.reader.impl.DefaultParser;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 
+import org.jline.reader.Reference;
+import org.jline.terminal.Terminal;
+import org.jline.utils.InfoCmp;
+
 import java.util.ArrayList;
 import java.util.List;
-// import java.util.Scanner;
 // import java.util.Scanner;
 import java.util.Set;
 import java.io.File;
@@ -35,6 +39,26 @@ public class Main {
     );
 
     private static Terminal terminal;
+
+    private static void ringBell(LineReader reader) {
+    Terminal terminal = reader.getTerminal();
+    terminal.writer().write(7);
+    terminal.writer().flush();
+}
+
+private static String longestCommonPrefix(List<Candidate> candidates) {
+    if (candidates.isEmpty()) return "";
+    String prefix = candidates.get(0).value();
+    for (Candidate c : candidates) {
+        String v = c.value();
+        int i = 0;
+        while (i < prefix.length() && i < v.length() && prefix.charAt(i) == v.charAt(i)) {
+            i++;
+        }
+        prefix = prefix.substring(0, i);
+    }
+    return prefix;
+}
 
     private static RedirectInfo parseRedirects(List<String> tokens){
         RedirectInfo info = new RedirectInfo();
@@ -414,6 +438,35 @@ public class Main {
         parser.setEscapeChars(null); // stop the parser from treating \ as an escape char
         LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).parser(parser).option(LineReader.Option.DISABLE_EVENT_EXPANSION, true).option(LineReader.Option.AUTO_LIST, false).option(LineReader.Option.AUTO_MENU, false).variable(LineReader.BELL_STYLE, "audible").build();    // stop !-history + backslash stripping
         System.err.println("Terminal type: " + terminal.getType());
+
+        reader.getWidgets().put("custom-tab-complete", () -> {
+    ParsedLine pl = reader.getParsedLine();
+    List<Candidate> candidates = new ArrayList<>();
+    new BuiltinCompleter().complete(reader, pl, candidates);
+
+    if (candidates.isEmpty()) {
+        ringBell(reader);
+        return true;
+    }
+
+    String word = pl.word();
+    String common = longestCommonPrefix(candidates); // implement: shared prefix across candidate values
+
+    if (common.length() > word.length()) {
+        // there's more to insert unambiguously — let JLine do it normally
+        reader.callWidget(LineReader.EXPAND_OR_COMPLETE);
+    } else if (candidates.size() > 1) {
+        // fully ambiguous, nothing new to insert — ring bell ourselves
+        ringBell(reader);
+    } else {
+        reader.callWidget(LineReader.EXPAND_OR_COMPLETE);
+    }
+    return true;
+});
+
+reader.getKeyMaps().get(LineReader.MAIN).bind(
+    new Reference("custom-tab-complete"), KeyMap.ctrl('I') // TAB
+);
 
         outer:
         while(true){
