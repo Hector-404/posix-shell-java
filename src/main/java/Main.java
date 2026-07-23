@@ -413,7 +413,7 @@ public class Main {
         DefaultParser parser = new DefaultParser();
         parser.setEscapeChars(null); // stop the parser from treating \ as an escape char
         LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).parser(parser).option(LineReader.Option.DISABLE_EVENT_EXPANSION, true).option(LineReader.Option.AUTO_LIST, false).option(LineReader.Option.AUTO_MENU, false).variable(LineReader.BELL_STYLE, "audible").build();    // stop !-history + backslash stripping
-        
+        System.err.println("Terminal type: " + terminal.getType());
 
         outer:
         while(true){
