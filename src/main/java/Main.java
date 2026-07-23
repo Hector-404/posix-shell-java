@@ -412,7 +412,7 @@ public class Main {
         terminal = TerminalBuilder.builder().system(true).build();
         DefaultParser parser = new DefaultParser();
         parser.setEscapeChars(null); // stop the parser from treating \ as an escape char
-        LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).parser(parser).option(LineReader.Option.DISABLE_EVENT_EXPANSION, true).build();    // stop !-history + backslash stripping
+        LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).parser(parser).option(LineReader.Option.DISABLE_EVENT_EXPANSION, true).option(LineReader.Option.AUTO_LIST, false).option(LineReader.Option.AUTO_MENU, false).build();    // stop !-history + backslash stripping
         
 
         outer:
