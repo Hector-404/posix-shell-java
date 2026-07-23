@@ -26,6 +26,7 @@ class BuiltinCompleter implements Completer {
                 }
             }
         }
+        l.add("exit");
         return l;
     }
 
