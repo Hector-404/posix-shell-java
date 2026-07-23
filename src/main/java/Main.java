@@ -450,7 +450,15 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     List<Candidate> candidates = new ArrayList<>();
     new BuiltinCompleter().complete(reader, pl, candidates);
 
-    if (candidates.size() <= 1) {
+    if (candidates.isEmpty()) {
+        // no matches at all — ring bell, leave line untouched
+        terminal.writer().write(7);
+        terminal.writer().flush();
+        lastTabWord = null;
+        return true;
+    }
+
+    if (candidates.size() == 1) {
         reader.callWidget(LineReader.EXPAND_OR_COMPLETE);
         lastTabWord = null;
         return true;
@@ -460,7 +468,6 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     boolean isRepeat = word.equals(lastTabWord) && reader.getBuffer().cursor() == lastTabCursor;
 
     if (isRepeat) {
-        // --- THIS IS THE NEW/REPLACED PART ---
         List<String> values = new ArrayList<>();
         for (Candidate c : candidates) {
             values.add(c.value());
@@ -470,10 +477,9 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
 
         terminal.writer().println();
         terminal.writer().println(line);
-        terminal.writer().flush();
         terminal.writer().print("$ " + reader.getBuffer().toString());
-        // reader.callWidget(LineReader.REDISPLAY);
-        // --- END NEW PART ---
+        terminal.writer().flush();
+
         lastTabWord = null;
     } else {
         terminal.writer().write(7);
