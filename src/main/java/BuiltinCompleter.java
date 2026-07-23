@@ -38,8 +38,8 @@ class BuiltinCompleter implements Completer {
         String word = line.word();
         for (String c : CANDIDATES) {
             if (c.startsWith(word)) {
-                // candidates.add(new Candidate(c, c, null, null, null, null, true));
-                candidates.add(new Candidate(c, c, null, null, null, null, false));
+                candidates.add(new Candidate(c, c, null, null, null, null, true));
+                // candidates.add(new Candidate(c, c, null, null, null, null, false));
             }
         }
     }
