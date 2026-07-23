@@ -423,6 +423,19 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
 
         return null;
     }
+
+    private static String longestCommonPrefixOfStrings(List<String> values) {
+        if (values.isEmpty()) return "";
+        String prefix = values.get(0);
+        for (String v : values) {
+            int i = 0;
+            while (i < prefix.length() && i < v.length() && prefix.charAt(i) == v.charAt(i)) {
+                i++;
+            }
+            prefix = prefix.substring(0, i);
+        }
+        return prefix;
+    }
     
     // private static int reDirectCategoriser(String command){
     //     List<String> tokens = tokenize(command);
@@ -438,40 +451,54 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     public static void main(String[] args) throws Exception {
         // Scanner sc = new Scanner(System.in);
 
-        //JLine
+        // JLine
         terminal = TerminalBuilder.builder().system(true).build();
         DefaultParser parser = new DefaultParser();
         parser.setEscapeChars(null); // stop the parser from treating \ as an escape char
         LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).parser(parser).option(LineReader.Option.DISABLE_EVENT_EXPANSION, true).option(LineReader.Option.AUTO_LIST, false).option(LineReader.Option.AUTO_MENU, false).variable(LineReader.BELL_STYLE, "audible").build();    // stop !-history + backslash stripping
-        // System.err.println("Terminal type: " + terminal.getType());
+        // System.err.println("Terminal type: " + terminal.getType());      (asmi I think)
 
+        //Widget
+        // Remaping/Binding tab behaviour = Ctrl + I
         reader.getWidgets().put("custom-tab-complete", () -> {
     ParsedLine pl = parser.parse(reader.getBuffer().toString(), reader.getBuffer().cursor());
     List<Candidate> candidates = new ArrayList<>();
     new BuiltinCompleter().complete(reader, pl, candidates);
 
     if (candidates.isEmpty()) {
-        // no matches at all — ring bell, leave line untouched
         terminal.writer().write(7);
         terminal.writer().flush();
         lastTabWord = null;
         return true;
     }
 
+    String word = pl.word();
+
     if (candidates.size() == 1) {
-        reader.callWidget(LineReader.EXPAND_OR_COMPLETE);
+        reader.callWidget(LineReader.EXPAND_OR_COMPLETE); // trailing space, as before
         lastTabWord = null;
         return true;
     }
 
-    String word = pl.word();
+    // multiple candidates — check longest common prefix first
+    List<String> values = new ArrayList<>();
+    for (Candidate c : candidates) {
+        values.add(c.value());
+    }
+    String lcp = longestCommonPrefixOfStrings(values);
+
+    if (lcp.length() > word.length()) {
+        // there's more to fill in unambiguously — insert it, no beep, no space
+        String remainder = lcp.substring(word.length());
+        reader.getBuffer().write(remainder);
+        lastTabWord = null; // progress was made, reset repeat-tracking
+        return true;
+    }
+
+    // no further progress possible — same beep/list dance as before
     boolean isRepeat = word.equals(lastTabWord) && reader.getBuffer().cursor() == lastTabCursor;
 
     if (isRepeat) {
-        List<String> values = new ArrayList<>();
-        for (Candidate c : candidates) {
-            values.add(c.value());
-        }
         Collections.sort(values);
         String line = String.join("  ", values);
 
