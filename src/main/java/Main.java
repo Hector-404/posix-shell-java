@@ -413,6 +413,8 @@ public class Main {
         DefaultParser parser = new DefaultParser();
         parser.setEscapeChars(null); // stop the parser from treating \ as an escape char
         LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).parser(parser).option(LineReader.Option.DISABLE_EVENT_EXPANSION, true).build();    // stop !-history + backslash stripping
+        reader.option(LineReader.Option.AUTO_LIST, false);
+        reader.option(LineReader.Option.LIST_AMBIGUOUS, false);
 
         outer:
         while(true){
