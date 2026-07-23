@@ -6,6 +6,7 @@ import org.jline.reader.LineReader;
 import org.jline.reader.LineReaderBuilder;
 import org.jline.reader.ParsedLine;
 import org.jline.reader.UserInterruptException;
+import org.jline.reader.impl.DefaultParser;
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 
@@ -409,7 +410,9 @@ public class Main {
 
         //JLine
         terminal = TerminalBuilder.builder().system(true).build();
-        LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).build();
+        DefaultParser parser = new DefaultParser();
+        parser.setEscapeChars(null); // stop the parser from treating \ as an escape char
+        LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).parser(parser).option(LineReader.Option.DISABLE_EVENT_EXPANSION, true).build();    // stop !-history + backslash stripping
 
         outer:
         while(true){
