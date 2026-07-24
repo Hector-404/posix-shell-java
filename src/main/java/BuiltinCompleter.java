@@ -31,13 +31,21 @@ class BuiltinCompleter implements Completer {
     }
 
     private void completeFileName(String prefix, List<Candidate> candidates){
-        File dir = new File(System.getProperty("user.dir"));
+        int lastSlash = prefix.lastIndexOf('/');
+        String word = "";
+        String dirPart = "";
+        if(lastSlash != -1){
+            dirPart = prefix.substring(0,lastSlash + 1);
+            word = prefix.substring(lastSlash + 1);
+        }
+        File dir = dirPart.isEmpty() ? new File(System.getProperty("user.dir")) : new File(System.getProperty("user.dir"), dirPart);
         File[] entries = dir.listFiles();
         if(entries == null)     return;
         for(File entry : entries){
             String name = entry.getName();
-            if(name.startsWith(prefix)){
-                candidates.add(new Candidate(name, name, null, null, null, null, true));
+            if(name.startsWith(word)){
+                String full = dirPart + name;
+                candidates.add(new Candidate(full, full, null, null, null, null, true));
             }
         }
     }
