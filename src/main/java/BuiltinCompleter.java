@@ -45,9 +45,6 @@ class BuiltinCompleter implements Completer {
     @Override
     public void complete(LineReader reader, ParsedLine line, List<Candidate> candidates) {
         String word = line.word();
-        if (line.wordIndex() != 0) {
-            return;
-        }
         if (line.wordIndex() == 0){
             for (String c : CANDIDATES) {
                if (c.startsWith(word)) {
