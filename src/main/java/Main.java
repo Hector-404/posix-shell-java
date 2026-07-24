@@ -455,6 +455,7 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
         terminal = TerminalBuilder.builder().system(true).build();
         DefaultParser parser = new DefaultParser();
         parser.setEscapeChars(null); // stop the parser from treating \ as an escape char
+        parser.setQuoteChars(null);
         LineReader reader = LineReaderBuilder.builder().terminal(terminal).completer(new BuiltinCompleter()).parser(parser).option(LineReader.Option.DISABLE_EVENT_EXPANSION, true).option(LineReader.Option.AUTO_LIST, false).option(LineReader.Option.AUTO_MENU, false).variable(LineReader.BELL_STYLE, "audible").build();    // stop !-history + backslash stripping
         // System.err.println("Terminal type: " + terminal.getType());      (asmi I think)
 
@@ -465,6 +466,8 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     List<Candidate> candidates = new ArrayList<>();
     new BuiltinCompleter().complete(reader, pl, candidates);
 
+    String word = pl.word(); // now needed earlier, for the single-match case too
+
     if (candidates.isEmpty()) {
         terminal.writer().write(7);
         terminal.writer().flush();
@@ -472,10 +475,10 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
         return true;
     }
 
-    String word = pl.word();
-
     if (candidates.size() == 1) {
-        reader.callWidget(LineReader.EXPAND_OR_COMPLETE); // trailing space, as before
+        String full = candidates.get(0).value();
+        String toInsert = full.substring(word.length()) + " ";
+        reader.getBuffer().write(toInsert);
         lastTabWord = null;
         return true;
     }
@@ -488,14 +491,12 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     String lcp = longestCommonPrefixOfStrings(values);
 
     if (lcp.length() > word.length()) {
-        // there's more to fill in unambiguously — insert it, no beep, no space
         String remainder = lcp.substring(word.length());
         reader.getBuffer().write(remainder);
-        lastTabWord = null; // progress was made, reset repeat-tracking
+        lastTabWord = null;
         return true;
     }
 
-    // no further progress possible — same beep/list dance as before
     boolean isRepeat = word.equals(lastTabWord) && reader.getBuffer().cursor() == lastTabCursor;
 
     if (isRepeat) {
