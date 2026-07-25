@@ -476,8 +476,12 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
     }
 
     if (candidates.size() == 1) {
+        Candidate c = candidates.get(0);
         String full = candidates.get(0).value();
-        String toInsert = full.substring(word.length()) + " ";
+        String toInsert = full.substring(word.length());
+        if(c.complete()){
+            toInsert += " ";
+        }
         reader.getBuffer().write(toInsert);
         lastTabWord = null;
         return true;
