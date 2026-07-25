@@ -462,69 +462,69 @@ private static String longestCommonPrefix(List<Candidate> candidates) {
         //Widget
         // Remaping/Binding tab behaviour = Ctrl + I
         reader.getWidgets().put("custom-tab-complete", () -> {
-    ParsedLine pl = parser.parse(reader.getBuffer().toString(), reader.getBuffer().cursor());
-    List<Candidate> candidates = new ArrayList<>();
-    new BuiltinCompleter().complete(reader, pl, candidates);
+        ParsedLine pl = parser.parse(reader.getBuffer().toString(), reader.getBuffer().cursor());
+        List<Candidate> candidates = new ArrayList<>();
+        new BuiltinCompleter().complete(reader, pl, candidates);
 
-    String word = pl.word(); // now needed earlier, for the single-match case too
+        String word = pl.word(); // now needed earlier, for the single-match case too
 
-    if (candidates.isEmpty()) {
-        terminal.writer().write(7);
-        terminal.writer().flush();
-        lastTabWord = null;
-        return true;
-    }
-
-    if (candidates.size() == 1) {
-        Candidate c = candidates.get(0);
-        String full = candidates.get(0).value();
-        String toInsert = full.substring(word.length());
-        if(c.complete()){
-            toInsert += " ";
+        if (candidates.isEmpty()) {
+            terminal.writer().write(7);
+            terminal.writer().flush();
+            lastTabWord = null;
+            return true;
         }
-        reader.getBuffer().write(toInsert);
-        lastTabWord = null;
-        return true;
-    }
+
+        if (candidates.size() == 1) {
+            Candidate c = candidates.get(0);
+            String full = candidates.get(0).value();
+            String toInsert = full.substring(word.length());
+            if(c.complete()){
+                toInsert += " ";
+            }
+            reader.getBuffer().write(toInsert);
+            lastTabWord = null;
+            return true;
+        }
 
     // multiple candidates — check longest common prefix first
-    List<String> values = new ArrayList<>();
-    for (Candidate c : candidates) {
-        values.add(c.value());
-    }
-    String lcp = longestCommonPrefixOfStrings(values);
+        List<String> values = new ArrayList<>();
+        for (Candidate c : candidates) {
+            values.add(c.value());
+        }
+        String lcp = longestCommonPrefixOfStrings(values);
 
-    if (lcp.length() > word.length()) {
-        String remainder = lcp.substring(word.length());
-        reader.getBuffer().write(remainder);
-        lastTabWord = null;
+        if (lcp.length() > word.length()) {
+            String remainder = lcp.substring(word.length());
+            reader.getBuffer().write(remainder);
+            lastTabWord = null;
+            return true;
+        }
+
+        boolean isRepeat = word.equals(lastTabWord) && reader.getBuffer().cursor() == lastTabCursor;
+
+        if (isRepeat) {
+            Collections.sort(values);
+            String line = String.join("  ", values);
+
+            terminal.writer().println();
+            terminal.writer().println(line);
+            terminal.writer().print("$ " + reader.getBuffer().toString());
+            terminal.writer().flush();
+
+            lastTabWord = null;
+        } else {
+            terminal.writer().write(7);
+            terminal.writer().flush();
+            lastTabWord = word;
+            lastTabCursor = reader.getBuffer().cursor();
+        }
         return true;
-    }
+    });
 
-    boolean isRepeat = word.equals(lastTabWord) && reader.getBuffer().cursor() == lastTabCursor;
-
-    if (isRepeat) {
-        Collections.sort(values);
-        String line = String.join("  ", values);
-
-        terminal.writer().println();
-        terminal.writer().println(line);
-        terminal.writer().print("$ " + reader.getBuffer().toString());
-        terminal.writer().flush();
-
-        lastTabWord = null;
-    } else {
-        terminal.writer().write(7);
-        terminal.writer().flush();
-        lastTabWord = word;
-        lastTabCursor = reader.getBuffer().cursor();
-    }
-    return true;
-});
-
-reader.getKeyMaps().get(LineReader.MAIN).bind(
-    new Reference("custom-tab-complete"), KeyMap.ctrl('I')
-);
+    reader.getKeyMaps().get(LineReader.MAIN).bind(
+        new Reference("custom-tab-complete"), KeyMap.ctrl('I')
+    );
 
         outer:
         while(true){
