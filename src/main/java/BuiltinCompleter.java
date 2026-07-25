@@ -32,7 +32,7 @@ class BuiltinCompleter implements Completer {
 
     private void completeFileName(String prefix, List<Candidate> candidates){
         int lastSlash = prefix.lastIndexOf('/');
-        String word = "";
+        String word = prefix;;
         String dirPart = "";
         if(lastSlash != -1){
             dirPart = prefix.substring(0,lastSlash + 1);
