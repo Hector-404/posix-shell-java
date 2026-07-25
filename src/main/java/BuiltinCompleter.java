@@ -45,7 +45,13 @@ class BuiltinCompleter implements Completer {
             String name = entry.getName();
             if(name.startsWith(word)){
                 String full = dirPart + name;
-                candidates.add(new Candidate(full, full, null, null, null, null, true));
+                if(entry.isDirectory()){
+                    full += "/";
+                    candidates.add(new Candidate(full, full, null, null, null, null, false));
+                }
+                else{
+                    candidates.add(new Candidate(full, full, null, null, null, null, true));
+                }
             }
         }
     }
