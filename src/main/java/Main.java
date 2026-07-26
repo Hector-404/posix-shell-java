@@ -37,7 +37,8 @@ public class Main {
         "exit",
         "type",
         "pwd",
-        "cd"
+        "cd",
+        "complete"
     );
 
     private static Terminal terminal;
@@ -47,24 +48,10 @@ public class Main {
     private static int lastTabCursor = -1;
 
     private static void ringBell(LineReader reader) {
-    Terminal terminal = reader.getTerminal();
-    terminal.writer().write(7);
-    terminal.writer().flush();
-}
-
-private static String longestCommonPrefix(List<Candidate> candidates) {
-    if (candidates.isEmpty()) return "";
-    String prefix = candidates.get(0).value();
-    for (Candidate c : candidates) {
-        String v = c.value();
-        int i = 0;
-        while (i < prefix.length() && i < v.length() && prefix.charAt(i) == v.charAt(i)) {
-            i++;
-        }
-        prefix = prefix.substring(0, i);
+        Terminal terminal = reader.getTerminal();
+        terminal.writer().write(7);
+        terminal.writer().flush();
     }
-    return prefix;
-}
 
     private static RedirectInfo parseRedirects(List<String> tokens){
         RedirectInfo info = new RedirectInfo();
