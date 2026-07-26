@@ -12,6 +12,7 @@ import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 
 import java.util.Collections;
+import java.util.HashMap;
 
 import org.jline.reader.Reference;
 import org.jline.terminal.Terminal;
@@ -19,6 +20,7 @@ import org.jline.utils.InfoCmp;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 // import java.util.Scanner;
 import java.util.Set;
 import java.io.File;
@@ -256,10 +258,25 @@ public class Main {
     }
 
     private static void runComplete(RedirectInfo info){
-        List<String> arguments = info.args;
-        String flag = arguments.getFirst();
-        if(flag.equals("-p"))
-            System.out.println("complete: " + arguments.getLast() + ": no completion specification");
+        String flag = info.args.getFirst();
+        info.args.remove(0);
+        String path = null;
+        String command = null;
+        Map<String,String> map = new HashMap<>();
+        if(flag.equals("-C")){
+            command = info.args.getLast();
+            path = info.args.getFirst();
+            map.put(command, path);
+        }
+        if(flag.equals("-p")){
+            command = info.args.getLast();
+            if(map.containsKey(command)){
+                System.out.println(map.get(command));
+            }
+            else{
+                System.out.println("complete: " + command + ": no completion specification");
+            }
+        }
     }
 
     private static List<String> tokenize(String body){
