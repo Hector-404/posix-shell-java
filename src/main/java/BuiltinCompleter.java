@@ -3,7 +3,10 @@ import org.jline.reader.Completer;
 import org.jline.reader.LineReader;
 import org.jline.reader.ParsedLine;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,6 +59,24 @@ class BuiltinCompleter implements Completer {
         }
     }
 
+    private void runCompleterScript(String script, List<Candidate> candidates){
+        File file = new File(script);
+        if(!file.exists() || !file.canExecute()){
+            return;
+        }
+        try{
+            ProcessBuilder pb = new ProcessBuilder(file.getAbsolutePath());
+            Process process = pb.start();
+            BufferedReader br = new BufferedReader(new InputStreamReader(process.getInputStream()));
+            String line = br.readLine();
+            process.waitFor();
+            if(line != null){
+                candidates.add(new Candidate(line, line, null, null, null, null, true));
+            }
+        }
+        catch(IOException | InterruptedException e){}
+    }
+
     @Override
     public void complete(LineReader reader, ParsedLine line, List<Candidate> candidates) {
         String word = line.word();
@@ -68,7 +89,14 @@ class BuiltinCompleter implements Completer {
             }
         }
         else{
-            completeFileName(word,candidates);
+            String command = line.words().get(0);
+            String script = Main.programmableCompletionTrackerMap.get(command);
+            if(script != null){
+                runCompleterScript(script, candidates);
+            }
+            else{
+                completeFileName(word,candidates);
+            }
         }
     }
 }

@@ -43,7 +43,7 @@ public class Main {
         "complete"
     );
 
-    private static Map<String,String> programmableCompletionTrackerMap = new HashMap<>();
+    public static Map<String,String> programmableCompletionTrackerMap = new HashMap<>();
 
     private static Terminal terminal;
 
