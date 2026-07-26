@@ -43,6 +43,8 @@ public class Main {
         "complete"
     );
 
+    private static Map<String,String> programmableCompletionTrackerMap = new HashMap<>();
+
     private static Terminal terminal;
 
     // class-level fields, next to terminal/reader
@@ -262,16 +264,15 @@ public class Main {
         info.args.remove(0);
         String path = null;
         String command = null;
-        Map<String,String> map = new HashMap<>();
         if(flag.equals("-C")){
             command = info.args.getLast();
             path = info.args.getFirst();
-            map.put(command, path);
+            programmableCompletionTrackerMap.put(command, path);
         }
         if(flag.equals("-p")){
             command = info.args.getLast();
-            if(map.containsKey(command)){
-                System.out.println(map.get(command));
+            if(programmableCompletionTrackerMap.containsKey(command)){
+                System.out.println("complete -C '" +programmableCompletionTrackerMap.get(command) + "' " + command);
             }
             else{
                 System.out.println("complete: " + command + ": no completion specification");
