@@ -255,6 +255,13 @@ public class Main {
         }
     }
 
+    private static void runComplete(RedirectInfo info){
+        List<String> arguments = info.args;
+        String flag = arguments.getFirst();
+        if(flag.equals("-p"))
+            System.out.println("complete: " + arguments.getLast() + ": no completion specification");
+    }
+
     private static List<String> tokenize(String body){
         boolean SQ = false;   //Single Quote Marker
         boolean DQ = false;   //Double Quote Marker
@@ -579,6 +586,9 @@ public class Main {
             }
             else if(command.startsWith("cd ")){
                 runCd(info);
+            }
+            else if(command.startsWith("complete")){
+                runComplete(info);
             }
             else{
                 // String[] parts = command.trim().split("\\s+");
