@@ -72,11 +72,11 @@ class BuiltinCompleter implements Completer {
             pb.environment().put("COMP_POINT", String.valueOf(cursorPos));
             Process process = pb.start();
             BufferedReader br = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            String line = br.readLine();
-            process.waitFor();
+            String line;
             while((line = br.readLine()) != null){
                 candidates.add(new Candidate(line, line, null, null, null, null, true));
             }
+            process.waitFor();
         }
         catch(IOException | InterruptedException e){}
     }
@@ -99,7 +99,7 @@ class BuiltinCompleter implements Completer {
                 String completeLine = line.line();
                 int cursorPos = line.line().substring(0, line.cursor()) //Substring from 0 index to current cursor position
                 .getBytes(StandardCharsets.UTF_8).length;   // Convert substring to Standard UTF 8 representation = byte array -> it's length
-                String prevWord = (line.wordIndex() >= 2) ? line.words().get(line.wordIndex() - 1) : "";
+                String prevWord = line.words().get(line.wordIndex() - 1);
                 runCompleterScript(script, command, word, prevWord, completeLine, cursorPos, candidates);
             }
             else{
