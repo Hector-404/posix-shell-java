@@ -40,7 +40,8 @@ public class Main {
         "type",
         "pwd",
         "cd",
-        "complete"
+        "complete",
+        "jobs"
     );
 
     public static Map<String,String> programmableCompletionTrackerMap = new HashMap<>();
@@ -611,6 +612,9 @@ public class Main {
             }
             else if(command.startsWith("complete")){
                 runComplete(info);
+            }
+            else if(command.startsWith("jobs")){
+                continue;
             }
             else{
                 // String[] parts = command.trim().split("\\s+");
