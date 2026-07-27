@@ -278,6 +278,10 @@ public class Main {
                 System.out.println("complete: " + command + ": no completion specification");
             }
         }
+        if(flag.equals("-r")){
+            command = info.args.getFirst();
+            programmableCompletionTrackerMap.remove(command);
+        }
     }
 
     private static List<String> tokenize(String body){
