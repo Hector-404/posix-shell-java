@@ -7,6 +7,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,13 +60,16 @@ class BuiltinCompleter implements Completer {
         }
     }
 
-    private void runCompleterScript(String script, String command, String currWord, String prevWord, List<Candidate> candidates){
+    private void runCompleterScript(String script, String command, String currWord, String prevWord, String completeLine, int cursorPos, List<Candidate> candidates){
         File file = new File(script);
         if(!file.exists() || !file.canExecute()){
             return;
         }
         try{
             ProcessBuilder pb = new ProcessBuilder(file.getAbsolutePath(), command, currWord, prevWord);
+            //Setting up custom Environment Variables before Starting the process because some programms need them
+            pb.environment().put("COMP_LINE", completeLine);
+            pb.environment().put("COMP_POINT", String.valueOf(cursorPos));
             Process process = pb.start();
             BufferedReader br = new BufferedReader(new InputStreamReader(process.getInputStream()));
             String line = br.readLine();
@@ -92,8 +96,11 @@ class BuiltinCompleter implements Completer {
             String command = line.words().get(0);
             String script = Main.programmableCompletionTrackerMap.get(command);
             if(script != null){
+                String completeLine = line.line();
+                int cursorPos = line.line().substring(0, line.cursor()) //Substring from 0 index to current cursor position
+                .getBytes(StandardCharsets.UTF_8).length;   // Convert substring to Standard UTF 8 representation = byte array -> it's length
                 String prevWord = (line.wordIndex() >= 2) ? line.words().get(line.wordIndex() - 1) : "";
-                runCompleterScript(script, command, word, prevWord, candidates);
+                runCompleterScript(script, command, word, prevWord, completeLine, cursorPos, candidates);
             }
             else{
                 completeFileName(word,candidates);
