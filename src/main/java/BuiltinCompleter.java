@@ -74,7 +74,7 @@ class BuiltinCompleter implements Completer {
             BufferedReader br = new BufferedReader(new InputStreamReader(process.getInputStream()));
             String line = br.readLine();
             process.waitFor();
-            if(line != null){
+            while((line = br.readLine()) != null){
                 candidates.add(new Candidate(line, line, null, null, null, null, true));
             }
         }
