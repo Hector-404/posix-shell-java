@@ -59,13 +59,13 @@ class BuiltinCompleter implements Completer {
         }
     }
 
-    private void runCompleterScript(String script, List<Candidate> candidates){
+    private void runCompleterScript(String script, String command, String currWord, String prevWord, List<Candidate> candidates){
         File file = new File(script);
         if(!file.exists() || !file.canExecute()){
             return;
         }
         try{
-            ProcessBuilder pb = new ProcessBuilder(file.getAbsolutePath());
+            ProcessBuilder pb = new ProcessBuilder(file.getAbsolutePath(), command, currWord, prevWord);
             Process process = pb.start();
             BufferedReader br = new BufferedReader(new InputStreamReader(process.getInputStream()));
             String line = br.readLine();
@@ -92,7 +92,8 @@ class BuiltinCompleter implements Completer {
             String command = line.words().get(0);
             String script = Main.programmableCompletionTrackerMap.get(command);
             if(script != null){
-                runCompleterScript(script, candidates);
+                String prevWord = (line.wordIndex() >= 2) ? line.words().get(line.wordIndex() - 1) : "";
+                runCompleterScript(script, command, word, prevWord, candidates);
             }
             else{
                 completeFileName(word,candidates);
