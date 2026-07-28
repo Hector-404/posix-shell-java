@@ -46,15 +46,17 @@ public class Main {
 
     private static int jobCounter = 0;
 
-    private static final Map<Integer,Process> backgroundJobs = new HashMap<>();
+    private static final Map<Integer,Job> backgroundJobs = new HashMap<>();
 
     private static void runInBackground(List<String> commandArgs){
         try{
+            String commandString = String.join(" ", commandArgs) + " &";
             ProcessBuilder pb = new ProcessBuilder(commandArgs);
             pb.inheritIO();
             Process process = pb.start();
             jobCounter++;
-            backgroundJobs.put(jobCounter, process);
+            Job job = new Job(jobCounter, process, commandString, "Running");
+            backgroundJobs.put(jobCounter, job);
             System.out.println("[" + jobCounter + "] " + process.pid());
         }
         catch(IOException e){
@@ -300,6 +302,14 @@ public class Main {
         if(flag.equals("-r")){
             command = info.args.getFirst();
             programmableCompletionTrackerMap.remove(command);
+        }
+    }
+
+    private static void runJobs(){
+        for(Job job : backgroundJobs.values()){
+            String marker = "+";
+            String statusPadded = String.format("%-24s", job.status);
+            System.out.println("[" + job.jobNo + "]" + marker + "  " + statusPadded + job.command);
         }
     }
 
@@ -631,8 +641,8 @@ public class Main {
             else if(command.startsWith("complete")){
                 runComplete(info);
             }
-            else if(command.startsWith("jobs")){
-                continue;
+            else if(command.equals("jobs")){
+                runJobs();
             }
             else{
                 // String[] parts = command.trim().split("\\s+");
