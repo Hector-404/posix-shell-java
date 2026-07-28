@@ -307,25 +307,37 @@ public class Main {
     }
 
     private static void reapJobs(){
+        List<Integer> justFinished = new ArrayList<>();
         for(Map.Entry<Integer,Job> entry : backgroundJobs.entrySet()){
             Job job = entry.getValue();
             if(!job.process.isAlive()){
                 job.status = "Done";
-                doneKeys.add(entry.getKey());
+                justFinished.add(entry.getKey());
             }
         }
-        for(Integer key : doneKeys){
+
+        if(!justFinished.isEmpty())     return;
+
+        int l = backgroundJobs.size();
+        int i = 0;
+        for(Job job : backgroundJobs.values()){
+            if(job.status.equals("Done")){
+                String marker = " ";
+                if(i == l - 1)  marker = "+";
+                if(i == l - 2)  marker = "-";
+                String statusPadded = String.format("%-24s", job.status);
+                String command = stripTrailingAmp(job.command);
+                System.out.println("[" + job.jobNo + "]" + marker + "  " + statusPadded + command);
+            }
+            i++;
+        }
+
+        for(Integer key : justFinished){
             backgroundJobs.remove(key);
         }
     }
     private static void runJobs(){
-        for(Map.Entry<Integer,Job> entry : backgroundJobs.entrySet()){
-            Job job = entry.getValue();
-            if(!job.process.isAlive()){
-                job.status = "Done";
-                doneKeys.add(entry.getKey());
-            }
-        }
+        reapJobs();
 
         int l = backgroundJobs.size();
         int i = 0;
@@ -338,7 +350,6 @@ public class Main {
             String command = job.status.equals("Done") ? stripTrailingAmp(job.command) : job.command;
             System.out.println("[" + job.jobNo + "]" + marker + "  " + statusPadded + command);
         }
-        reapJobs();
     }
     private static String stripTrailingAmp(String s){
         return s.endsWith("&") ? s.substring(0, s.length() - 2) : s;
