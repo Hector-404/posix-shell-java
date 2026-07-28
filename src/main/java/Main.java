@@ -44,8 +44,6 @@ public class Main {
         "jobs"
     );
 
-    private static int jobCounter = 0;
-
     private static final Map<Integer,Job> backgroundJobs = new HashMap<>();
     private static final List<Integer> doneKeys = new ArrayList<>();
 
@@ -55,10 +53,10 @@ public class Main {
             ProcessBuilder pb = new ProcessBuilder(commandArgs);
             pb.inheritIO();
             Process process = pb.start();
-            jobCounter++;
-            Job job = new Job(jobCounter, process, commandString, "Running");
-            backgroundJobs.put(jobCounter, job);
-            System.out.println("[" + jobCounter + "] " + process.pid());
+            int newJobNo = nextJobNumber();
+            Job job = new Job(newJobNo, process, commandString, "Running");
+            backgroundJobs.put(newJobNo, job);
+            System.out.println("[" + newJobNo + "] " + process.pid());
         }
         catch(IOException e){
             System.err.println(commandArgs.get(0) + ": command not found");
@@ -344,6 +342,10 @@ public class Main {
     }
     private static String stripTrailingAmp(String s){
         return s.endsWith("&") ? s.substring(0, s.length() - 2) : s;
+    }
+    private static int nextJobNumber(){
+        if(backgroundJobs.isEmpty())   return 1;
+        return Collections.max(backgroundJobs.keySet()) + 1;
     }
 
     private static List<String> tokenize(String body){
