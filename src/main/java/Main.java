@@ -306,8 +306,13 @@ public class Main {
     }
 
     private static void runJobs(){
+        int l = backgroundJobs.size();
+        int i = 0;
         for(Job job : backgroundJobs.values()){
-            String marker = "+";
+            String marker = " ";
+            if(i == l - 1)  marker = "+";
+            if(i == l - 2)  marker = "-";
+            i++;
             String statusPadded = String.format("%-24s", job.status);
             System.out.println("[" + job.jobNo + "]" + marker + "  " + statusPadded + job.command);
         }
