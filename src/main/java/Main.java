@@ -47,6 +47,7 @@ public class Main {
     private static int jobCounter = 0;
 
     private static final Map<Integer,Job> backgroundJobs = new HashMap<>();
+    private static final List<Integer> doneKeys = new ArrayList<>();
 
     private static void runInBackground(List<String> commandArgs){
         try{
@@ -305,8 +306,19 @@ public class Main {
         }
     }
 
+    private static void reapJobs(){
+        for(Map.Entry<Integer,Job> entry : backgroundJobs.entrySet()){
+            Job job = entry.getValue();
+            if(!job.process.isAlive()){
+                job.status = "Done";
+                doneKeys.add(entry.getKey());
+            }
+        }
+        for(Integer key : doneKeys){
+            backgroundJobs.remove(key);
+        }
+    }
     private static void runJobs(){
-        List<Integer> doneKeys = new ArrayList<>();
         for(Map.Entry<Integer,Job> entry : backgroundJobs.entrySet()){
             Job job = entry.getValue();
             if(!job.process.isAlive()){
@@ -326,9 +338,7 @@ public class Main {
             String command = job.status.equals("Done") ? stripTrailingAmp(job.command) : job.command;
             System.out.println("[" + job.jobNo + "]" + marker + "  " + statusPadded + command);
         }
-        for(Integer key : doneKeys){
-            backgroundJobs.remove(key);
-        }
+        reapJobs();
     }
     private static String stripTrailingAmp(String s){
         return s.endsWith("&") ? s.substring(0, s.length() - 2) : s;
@@ -596,6 +606,7 @@ public class Main {
         while(true){
             // System.out.print("$ ");
             // String command = sc.nextLine();
+            reapJobs();
             String command;
             try{
                 command = reader.readLine("$ ");
