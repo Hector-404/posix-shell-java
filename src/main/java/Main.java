@@ -306,6 +306,15 @@ public class Main {
     }
 
     private static void runJobs(){
+        List<Integer> doneKeys = new ArrayList<>();
+        for(Map.Entry<Integer,Job> entry : backgroundJobs.entrySet()){
+            Job job = entry.getValue();
+            if(!job.process.isAlive()){
+                job.status = "Done";
+                doneKeys.add(entry.getKey());
+            }
+        }
+
         int l = backgroundJobs.size();
         int i = 0;
         for(Job job : backgroundJobs.values()){
@@ -314,8 +323,15 @@ public class Main {
             if(i == l - 2)  marker = "-";
             i++;
             String statusPadded = String.format("%-24s", job.status);
-            System.out.println("[" + job.jobNo + "]" + marker + "  " + statusPadded + job.command);
+            String command = job.status.equals("Done") ? stripTrailingAmp(job.command) : job.command;
+            System.out.println("[" + job.jobNo + "]" + marker + "  " + statusPadded + command);
         }
+        for(Integer key : doneKeys){
+            backgroundJobs.remove(key);
+        }
+    }
+    private static String stripTrailingAmp(String s){
+        return s.endsWith("&") ? s.substring(0, s.length() - 2) : s;
     }
 
     private static List<String> tokenize(String body){
