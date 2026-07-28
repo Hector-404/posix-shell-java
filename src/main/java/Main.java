@@ -44,6 +44,24 @@ public class Main {
         "jobs"
     );
 
+    private static int jobCounter = 0;
+
+    private static final Map<Integer,Process> backgroundJobs = new HashMap<>();
+
+    private static void runInBackground(List<String> commandArgs){
+        try{
+            ProcessBuilder pb = new ProcessBuilder(commandArgs);
+            pb.inheritIO();
+            Process process = pb.start();
+            jobCounter++;
+            backgroundJobs.put(jobCounter, process);
+            System.out.println("[" + jobCounter + "] " + process.pid());
+        }
+        catch(IOException e){
+            System.err.println(commandArgs.get(0) + ": command not found");
+        }
+    }
+
     public static Map<String,String> programmableCompletionTrackerMap = new HashMap<>();
 
     private static Terminal terminal;
@@ -619,13 +637,16 @@ public class Main {
             else{
                 // String[] parts = command.trim().split("\\s+");
                 List<String> parts = tokenize(command);
+                if(parts.getLast().equals("&")){
+                    parts.removeLast();
+                    runInBackground(parts);
+                    continue;
+                }
                 String com = parts.getFirst();
                 String path = findExecutable(com);
                if(path == null)   System.out.println(command+": command not found");
                else{
                     // parts.set(0, path);
-
-
                     // int redicect = reDirectCategoriser(command);
                     info.args.addFirst(path);
                     ProcessBuilder pb = new ProcessBuilder(info.args);  //Prepares information needed to launch another program
