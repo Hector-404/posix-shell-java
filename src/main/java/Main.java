@@ -316,7 +316,7 @@ public class Main {
             }
         }
 
-        if(!justFinished.isEmpty())     return;
+        if(justFinished.isEmpty())     return;
 
         int l = backgroundJobs.size();
         int i = 0;
