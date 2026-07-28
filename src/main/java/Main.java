@@ -306,7 +306,7 @@ public class Main {
         }
     }
 
-    private static void reapJobs(){
+    private static void reapAndDisplay(boolean reapOnly){
         List<Integer> justFinished = new ArrayList<>();
         for(Map.Entry<Integer,Job> entry : backgroundJobs.entrySet()){
             Job job = entry.getValue();
@@ -315,13 +315,12 @@ public class Main {
                 justFinished.add(entry.getKey());
             }
         }
-
         if(justFinished.isEmpty())     return;
-
+    
         int l = backgroundJobs.size();
         int i = 0;
         for(Job job : backgroundJobs.values()){
-            if(job.status.equals("Done")){
+            if(job.status.equals("Done") || !reapOnly){
                 String marker = " ";
                 if(i == l - 1)  marker = "+";
                 if(i == l - 2)  marker = "-";
@@ -331,25 +330,17 @@ public class Main {
             }
             i++;
         }
-
+    
         for(Integer key : justFinished){
             backgroundJobs.remove(key);
         }
+
+    }
+    private static void reapJobs(){
+        reapAndDisplay(true);
     }
     private static void runJobs(){
-        reapJobs();
-
-        int l = backgroundJobs.size();
-        int i = 0;
-        for(Job job : backgroundJobs.values()){
-            String marker = " ";
-            if(i == l - 1)  marker = "+";
-            if(i == l - 2)  marker = "-";
-            i++;
-            String statusPadded = String.format("%-24s", job.status);
-            String command = job.status.equals("Done") ? stripTrailingAmp(job.command) : job.command;
-            System.out.println("[" + job.jobNo + "]" + marker + "  " + statusPadded + command);
-        }
+        reapAndDisplay(false);
     }
     private static String stripTrailingAmp(String s){
         return s.endsWith("&") ? s.substring(0, s.length() - 2) : s;
