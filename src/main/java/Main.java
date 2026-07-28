@@ -517,6 +517,37 @@ public class Main {
         return prefix;
     }
     
+    private static List<List<String>> splitPipeline(List<String> tokens){
+        List<List<String>> stages = new ArrayList<>();
+        List<String> current = new ArrayList<>();
+        for(String token : tokens){
+            if(token.equals("|")){
+                stages.add(current);
+                current = new ArrayList<>();
+            }
+            else{
+                current.add(token);
+            }
+        }
+        stages.add(current);
+        return stages;
+    }
+    private static void runPipeline(List<List<String>> stages)throws Exception{
+        List<ProcessBuilder> builders = new ArrayList<>();
+        for(List<String> stage : stages){
+            ProcessBuilder pb = new ProcessBuilder(stage);
+            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+            builders.add(pb);
+        }
+        builders.get(0).redirectInput(ProcessBuilder.Redirect.INHERIT);
+        builders.get(builders.size() - 1).redirectOutput(ProcessBuilder.Redirect.INHERIT);
+
+        List<Process> processes = ProcessBuilder.startPipeline(builders);
+
+        Process last = processes.get(processes.size() - 1);
+        last.waitFor();
+    }
+
     // private static int reDirectCategoriser(String command){
     //     List<String> tokens = tokenize(command);
     //     if(tokens.contains(">")){
@@ -626,6 +657,18 @@ public class Main {
 
             List<String> t = tokenize(command);
             t.remove(0);
+
+            if(t.contains("|")){
+                List<List<String>> stages = splitPipeline(t);
+                try{
+                    runPipeline(stages);
+                }
+                catch (Exception e){
+                    System.err.println("pipeline error: " + e.getMessage());
+                }
+                continue;
+            }
+
             RedirectInfo info;
             try{
                 info = parseRedirects(t);
