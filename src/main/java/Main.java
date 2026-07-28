@@ -656,8 +656,6 @@ public class Main {
             if(command.isEmpty())   continue;
 
             List<String> t = tokenize(command);
-            t.remove(0);
-
             if(t.contains("|")){
                 List<List<String>> stages = splitPipeline(t);
                 try{
@@ -668,6 +666,8 @@ public class Main {
                 }
                 continue;
             }
+
+            t.remove(0);
 
             RedirectInfo info;
             try{
