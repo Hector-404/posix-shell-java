@@ -871,7 +871,7 @@ public class Main {
 
         String histFile = System.getenv("HISTFILE");
         if(histFile != null){
-            historyFileAppend(histFile);
+            historyFileRead(histFile);
         }
 
         outer:
