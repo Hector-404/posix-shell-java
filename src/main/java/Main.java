@@ -26,6 +26,11 @@ import java.util.Set;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.PipedInputStream;
+import java.io.PipedOutputStream;
+import java.io.PrintStream;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
@@ -45,7 +50,7 @@ public class Main {
     );
 
     private static final Map<Integer,Job> backgroundJobs = new HashMap<>();
-    private static final List<Integer> doneKeys = new ArrayList<>();
+    // private static final List<Integer> doneKeys = new ArrayList<>();
 
     private static void runInBackground(List<String> commandArgs){
         try{
@@ -532,20 +537,142 @@ public class Main {
         stages.add(current);
         return stages;
     }
-    private static void runPipeline(List<List<String>> stages)throws Exception{
-        List<ProcessBuilder> builders = new ArrayList<>();
-        for(List<String> stage : stages){
-            ProcessBuilder pb = new ProcessBuilder(stage);
-            pb.redirectError(ProcessBuilder.Redirect.INHERIT);
-            builders.add(pb);
+    private static void runPipeline(List<List<String>> stages)throws IOException, InterruptedException{
+        // List<ProcessBuilder> builders = new ArrayList<>();
+        // for(List<String> stage : stages){
+        //     ProcessBuilder pb = new ProcessBuilder(stage);
+        //     pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+        //     builders.add(pb);
+        // }
+        // builders.get(0).redirectInput(ProcessBuilder.Redirect.INHERIT);
+        // builders.get(builders.size() - 1).redirectOutput(ProcessBuilder.Redirect.INHERIT);
+        // List<Process> processes = ProcessBuilder.startPipeline(builders);
+        // Process last = processes.get(processes.size() - 1);
+        // last.waitFor();
+        int n = stages.size();
+        PipedOutputStream[] pipeOut = new PipedOutputStream[n - 1];
+        PipedInputStream[] pipeIn = new PipedInputStream[n - 1];
+        for(int i = 0; i < n - 1; i++){
+            pipeOut[i] = new PipedOutputStream();
+            pipeIn[i] = new PipedInputStream(pipeOut[i]);
         }
-        builders.get(0).redirectInput(ProcessBuilder.Redirect.INHERIT);
-        builders.get(builders.size() - 1).redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
-        List<Process> processes = ProcessBuilder.startPipeline(builders);
+        List<Thread> workers = new ArrayList<>();
+        List<Process> processes = new ArrayList<>();
 
-        Process last = processes.get(processes.size() - 1);
-        last.waitFor();
+        for(int i = 0; i < n; i++){
+            List<String> stageArgs = stages.get(i);
+            InputStream stageIn = (i == 0) ? null : pipeIn[i - 1];
+            OutputStream stageOut = (i == n - 1) ? null : pipeOut[i];
+
+            if(builtins.contains(stageArgs.get(0))){
+                startBuiltinStage(stageArgs, stageIn, stageOut, workers);
+            }
+            else{
+                startExternalStage(stageArgs, stageIn, stageOut, workers, processes);
+            }
+        }
+
+        for(Process p : processes){
+            p.waitFor();
+        }
+        for(Thread t : workers){
+            t.join();
+        }
+    }
+    private static void startBuiltinStage(List<String> args, InputStream in, OutputStream out, List<Thread> workers){
+        Thread t = new Thread(() -> {
+            PrintStream originalOut = System.out;
+            try{
+                if(out != null){
+                    System.setOut(new PrintStream(out));
+                }
+                RedirectInfo info = new RedirectInfo();
+                info.args = new ArrayList<>(args.subList(1, args.size()));
+
+                String cmd = args.get(0);
+                switch (cmd) {
+                    case "echo":{
+                        runEcho(info);
+                        break;
+                    }
+                    case "type":{
+                        runType(info);
+                        break;
+                    }
+                    case "pwd":{
+                        runPwd();
+                        break;
+                    }
+                    case "cd":{
+                        runCd(info);
+                        break;
+                    }
+                    case "jobs":{
+                        runJobs();
+                        break;
+                    }
+                    default: break;
+                }
+            }
+            finally{
+                System.out.flush();
+                System.setOut(originalOut);
+                if(out != null){
+                    try{
+                        out.close();
+                    }
+                    catch(IOException ignored){}
+                }
+            }
+        });
+        workers.add(t);
+        t.start();
+    }
+    private static void startExternalStage(List<String> args, InputStream in, OutputStream out, List<Thread> workers, List<Process> processes){
+        String path = findExecutable(args.get(0));
+        if(path == null){
+            System.out.println(args.get(0) + ": command not found");
+            return;
+        }
+
+        List<String> fullArgs = new ArrayList<>();
+        fullArgs.set(0, path);
+
+        ProcessBuilder pb = new ProcessBuilder(path);
+        pb.redirectInput((in == null) ? ProcessBuilder.Redirect.INHERIT : ProcessBuilder.Redirect.PIPE);
+        pb.redirectOutput((out == null) ? ProcessBuilder.Redirect.INHERIT : ProcessBuilder.Redirect.PIPE);
+        pb.redirectError(ProcessBuilder.Redirect.INHERIT);
+
+        try{
+            Process process = pb.start();
+            processes.add(process);
+
+            if(in != null){
+                Thread feeder = new Thread(() -> {
+                    try(OutputStream processStdin = process.getOutputStream()){
+                        in.transferTo(processStdin);
+                    }
+                    catch(IOException ignored){}
+                });
+                workers.add(feeder);
+                feeder.start();
+            }
+            if(out != null){
+                Thread drainer = new Thread(() -> {
+                    try(InputStream processStdout = process.getInputStream()){
+                        processStdout.transferTo(out);
+                        out.close();
+                    }
+                    catch(IOException ignored){}
+                });
+                workers.add(drainer);
+                drainer.start();
+            }
+        }
+        catch(IOException e){
+            System.err.println(args.get(0) + ": command not found");
+        }
     }
 
     // private static int reDirectCategoriser(String command){
