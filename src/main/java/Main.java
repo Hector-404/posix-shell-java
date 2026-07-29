@@ -374,26 +374,39 @@ public class Main {
         return name.matches("[A-Za-z_][A-Za-z0-9_]*");
     }
     private static void runDeclare(RedirectInfo info){
+        if(info.args.isEmpty()){
+            return;
+        }
+
         String flag = info.args.get(0);
         info.args.remove(0);
+
         if(flag.startsWith("-")){
-            switch (flag) {
+            switch(flag){
                 case "-p":{
-                    if(shellVar.containsKey(info.args.get(0))){
-                        System.out.println("declare -- " + info.args.get(0) + "=\"" + shellVar.get(info.args.get(0)) + "\"");
+                    if(info.args.isEmpty()){
+                        return;
+                    }
+                    String name = info.args.get(0);
+                    if(shellVar.containsKey(name)){
+                        System.out.println("declare -- " + name + "=\"" + shellVar.get(name) + "\"");
                     }
                     else{
-                        System.err.println("declare: " + info.args.get(0) + ": not found");
+                        System.err.println("declare: " + name + ": not found");
                     }
                     return;
                 }
-                default:    return;
+                default:
+                    return;
             }
         }
         else{
-            String[] var = flag.split("=");
-            if(isValidIdentifier(var[0])){
-                shellVar.put(var[0],var[1]);
+            int eq = flag.indexOf('=');
+            String name = (eq == -1) ? flag : flag.substring(0, eq);
+            String value = (eq == -1) ? "" : flag.substring(eq + 1);
+
+            if(isValidIdentifier(name)){
+                shellVar.put(name, value);
             }
             else{
                 System.err.println("declare: \'" + flag + "\': not a valid identifier");
