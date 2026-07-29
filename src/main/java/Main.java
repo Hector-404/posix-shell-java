@@ -51,7 +51,8 @@ public class Main {
         "cd",
         "complete",
         "jobs",
-        "history"
+        "history",
+        "declare"
     );
 
     private static final List<String> history = new ArrayList<>();
