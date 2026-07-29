@@ -702,7 +702,7 @@ public class Main {
             I = Integer.parseInt(info.args.get(0));
             I = history.size() - I;
         }
-        if(size == 2){
+        else if(size == 2){
             String option = info.args.get(0);
             info.args.remove(0);
             switch(option){
@@ -720,6 +720,7 @@ public class Main {
                 }
                 default:{
                     System.err.println("history " + command + ": command not found");
+                    return;
                 }
             }
         }
