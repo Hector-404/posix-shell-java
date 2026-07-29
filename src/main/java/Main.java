@@ -46,7 +46,8 @@ public class Main {
         "pwd",
         "cd",
         "complete",
-        "jobs"
+        "jobs",
+        "history"
     );
 
     private static final Map<Integer,Job> backgroundJobs = new HashMap<>();
@@ -629,7 +630,8 @@ public class Main {
         workers.add(t);
         t.start();
     }
-    private static void startExternalStage(List<String> args, InputStream in, OutputStream out, List<Thread> workers, List<Process> processes){
+    private static void startExternalStage(List<String> args, InputStream in, OutputStream out, List<Thread> workers, List<Process> processes)
+    {
         String path = findExecutable(args.get(0));
         if(path == null){
             System.out.println(args.get(0) + ": command not found");
