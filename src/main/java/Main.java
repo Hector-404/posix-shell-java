@@ -180,7 +180,10 @@ public class Main {
     }
 
     private static void runExit(){
-        historyFileAppend(System.getProperty("HISTFILE"));
+        String histFile = System.getenv("HISTFILE");
+        if(histFile != null){
+            historyFileAppend(histFile);
+        }
         try{
             terminal.close();
         }
@@ -861,15 +864,19 @@ public class Main {
         return true;
     });
 
-    reader.getKeyMaps().get(LineReader.MAIN).bind(
-        new Reference("custom-tab-complete"), KeyMap.ctrl('I')
-    );
+        reader.getKeyMaps().get(LineReader.MAIN).bind(
+            new Reference("custom-tab-complete"), KeyMap.ctrl('I')
+        );
+
+        String histFile = System.getenv("HISTFILE");
+        if(histFile != null){
+            historyFileAppend(histFile);
+        }
 
         outer:
         while(true){
             // System.out.print("$ ");
             // String command = sc.nextLine();
-            historyFileRead(System.getProperty("HISTFILE"));
             reapJobs();
             try{
                 command = reader.readLine("$ ");
