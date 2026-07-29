@@ -50,6 +50,8 @@ public class Main {
         "history"
     );
 
+    private static final List<String> history = new ArrayList<>();
+
     private static final Map<Integer,Job> backgroundJobs = new HashMap<>();
     // private static final List<Integer> doneKeys = new ArrayList<>();
 
@@ -683,6 +685,12 @@ public class Main {
         }
     }
 
+    private static void runHistory(){
+        for(int i = 0; i < history.size(); i++){
+            System.out.println("\t" + (i + 1) + " " + history.get(i));
+        }
+    }
+
     // private static int reDirectCategoriser(String command){
     //     List<String> tokens = tokenize(command);
     //     if(tokens.contains(">")){
@@ -789,6 +797,7 @@ public class Main {
             }
             command = command.trim();
             if(command.isEmpty())   continue;
+            history.add(command);
 
             List<String> t = tokenize(command);
             if(t.contains("|")){
@@ -857,6 +866,9 @@ public class Main {
             }
             else if(command.equals("jobs")){
                 runJobs();
+            }
+            else if(command.equals("history")){
+                runHistory();
             }
             else{
                 // String[] parts = command.trim().split("\\s+");
