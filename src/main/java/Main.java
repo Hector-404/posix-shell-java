@@ -688,10 +688,13 @@ public class Main {
     private static void runHistory(RedirectInfo info){
         int size = info.args.size();
         int I = 0;
-        if(size != 0){
-            I = Integer.parseInt(info.args.get(1));
-            I = history.size() - I;
+        for(String s : info.args){
+            System.out.println(s);
         }
+        // if(size != 0){
+        //     I = Integer.parseInt(info.args.get(1));
+        //     I = history.size() - I;
+        // }
         for(int i = I; i < history.size(); i++){
             System.out.println("\t" + (i + 1) + " " + history.get(i));
         }
