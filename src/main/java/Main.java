@@ -685,8 +685,14 @@ public class Main {
         }
     }
 
-    private static void runHistory(){
-        for(int i = 0; i < history.size(); i++){
+    private static void runHistory(RedirectInfo info){
+        int size = info.args.size();
+        int I = 0;
+        if(size != 1){
+            I = Integer.parseInt(info.args.get(1));
+            I = history.size() - I - 1;
+        }
+        for(int i = I; i < history.size(); i++){
             System.out.println("\t" + (i + 1) + " " + history.get(i));
         }
     }
@@ -867,8 +873,8 @@ public class Main {
             else if(command.equals("jobs")){
                 runJobs();
             }
-            else if(command.equals("history")){
-                runHistory();
+            else if(command.startsWith("history")){
+                runHistory(info);
             }
             else{
                 // String[] parts = command.trim().split("\\s+");
