@@ -77,6 +77,8 @@ public class Main {
 
     public static Map<String,String> programmableCompletionTrackerMap = new HashMap<>();
 
+    private static int lastAppendIndex = 0;
+
     private static Terminal terminal;
 
     // class-level fields, next to terminal/reader
@@ -708,6 +710,10 @@ public class Main {
                     historyFileWrite(info.args.getFirst());
                     return;
                 }
+                case "-a":{
+                    historyFileAppend(info.args.getFirst());
+                    return;
+                }
                 default:{
                     System.err.println("history " + command + ": command not found");
                 }
@@ -751,6 +757,18 @@ public class Main {
             for(String s : history){
                 bw.write(s + "\n");
             }
+        }
+        catch(IOException e){
+            System.err.println("history: " + path + ": " + e.getMessage());
+        }
+    }
+    private static void historyFileAppend(String path){
+        File file = historyPathResolver(path);
+        try(PrintWriter out = new PrintWriter(new FileWriter(file, true))){
+            for(int i = lastAppendIndex; i < history.size(); i++){
+                out.println(history.get(i));
+            }
+            lastAppendIndex = history.size();
         }
         catch(IOException e){
             System.err.println("history: " + path + ": " + e.getMessage());
