@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 // import java.util.Scanner;
 import java.util.Set;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -32,6 +33,7 @@ import java.io.PipedInputStream;
 import java.io.PipedOutputStream;
 import java.io.PrintStream;
 import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,6 +41,7 @@ import java.nio.file.Paths;
 
 public class Main {
 
+    private static String command;
     private static final Set<String> builtins = Set.of(
         "echo",
         "exit",
@@ -692,8 +695,46 @@ public class Main {
             I = Integer.parseInt(info.args.get(0));
             I = history.size() - I;
         }
+        if(size == 2){
+            String option = info.args.get(0);
+            info.args.remove(0);
+            switch(option){
+                case "-r":{
+                    historyFileRead(info.args.getFirst());
+                    return;
+                }
+                default:{
+                    System.err.println("history " + command + ": command not found");
+                }
+            }
+        }
         for(int i = I; i < history.size(); i++){
             System.out.println("\t" + (i + 1) + " " + history.get(i));
+        }
+    }
+    private static File historyPathResolver(String path){
+        if(path.startsWith("~")){
+            path = System.getProperty("HOME") + path.substring(1);
+        }
+        Path current = Paths.get(System.getProperty("user.dir"));
+        return current.resolve(path).normalize().toFile();
+    }
+    private static void historyFileRead(String path){
+        File file = historyPathResolver(path);
+        if(!file.exists()){
+            System.err.println("history: " + path + ": no suchfile or directory");
+            return;
+        }
+        try(BufferedReader br = new BufferedReader(new FileReader(file))){
+            String line;
+            while((line = br.readLine()) != null){
+                if(!line.isEmpty()){
+                    history.add(line);
+                }
+            }
+        }
+        catch(IOException e){
+            System.err.println("history: " + path + ": " + e.getMessage());
         }
     }
 
@@ -791,7 +832,6 @@ public class Main {
             // System.out.print("$ ");
             // String command = sc.nextLine();
             reapJobs();
-            String command;
             try{
                 command = reader.readLine("$ ");
             }
