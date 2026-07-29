@@ -500,6 +500,24 @@ public class Main {
                     tokenStarted = true;
                     continue;
                 }
+                else if(c == '$'){
+                    int j = i + 1;
+                    StringBuilder varName = new StringBuilder();
+                    while(j < ch.length && (Character.isLetterOrDigit(ch[j]) || ch[j] == '_')){
+                        varName.append(ch[j]);
+                        j++;
+                    }
+                    if(varName.length() == 0){
+                        sb.append('$');   // lone $ with no valid identifier after it — literal
+                    }
+                    else{
+                        String value = shellVar.getOrDefault(varName.toString(), "");
+                        sb.append(value);
+                        tokenStarted = true;
+                        i = j - 1;   // advance past the consumed variable name (loop's i++ handles the rest)
+                    }
+                    continue;
+                }
                 else{
                     sb.append(c);
                     tokenStarted = true;
@@ -520,6 +538,24 @@ public class Main {
             else if(DQ == true && SQ == false){
                 if(c == '\\' && backSlash == false){
                     backSlash = true;
+                    continue;
+                }
+                else if(c == '$'){
+                    int j = i + 1;
+                    StringBuilder varName = new StringBuilder();
+                    while(j < ch.length && (Character.isLetterOrDigit(ch[j]) || ch[j] == '_')){
+                        varName.append(ch[j]);
+                        j++;
+                    }
+                    if(varName.length() == 0){
+                        sb.append('$');   // lone $ with no valid identifier after it — literal
+                    }
+                    else{
+                        String value = shellVar.getOrDefault(varName.toString(), "");
+                        sb.append(value);
+                        tokenStarted = true;
+                        i = j - 1;   // advance past the consumed variable name (loop's i++ handles the rest)
+                    }
                     continue;
                 }
                 else if(backSlash){
