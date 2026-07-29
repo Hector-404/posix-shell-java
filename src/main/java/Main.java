@@ -369,6 +369,10 @@ public class Main {
         return Collections.max(backgroundJobs.keySet()) + 1;
     }
 
+    private static boolean isValidIdentifier(String name){
+        if(name.isEmpty())   return false;
+        return name.matches("[A-Za-z_][A-Za-z0-9_]*");
+    }
     private static void runDeclare(RedirectInfo info){
         String flag = info.args.get(0);
         info.args.remove(0);
@@ -388,7 +392,12 @@ public class Main {
         }
         else{
             String[] var = flag.split("=");
-            shellVar.put(var[0],var[1]);
+            if(isValidIdentifier(var[0])){
+                shellVar.put(var[0],var[1]);
+            }
+            else{
+                System.err.println("declare: \'" + flag + "\': not a valid identifier");
+            }
         }
     }
 
