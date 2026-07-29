@@ -378,7 +378,9 @@ public class Main {
                     if(shellVar.containsKey(info.args.get(0))){
                         System.out.println("declare -- " + info.args.get(0) + "=\"" + shellVar.get(info.args.get(0)) + "\"");
                     }
-                    System.err.println("declare: " + info.args.get(0) + ": not found");
+                    else{
+                        System.err.println("declare: " + info.args.get(0) + ": not found");
+                    }
                     return;
                 }
                 default:    return;
