@@ -748,6 +748,7 @@ public class Main {
                     history.add(line);
                 }
             }
+            lastAppendIndex = history.size();
         }
         catch(IOException e){
             System.err.println("history: " + path + ": " + e.getMessage());
