@@ -24,6 +24,7 @@ import java.util.Map;
 // import java.util.Scanner;
 import java.util.Set;
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -703,6 +704,10 @@ public class Main {
                     historyFileRead(info.args.getFirst());
                     return;
                 }
+                case "-w":{
+                    historyFileWrite(info.args.getFirst());
+                    return;
+                }
                 default:{
                     System.err.println("history " + command + ": command not found");
                 }
@@ -731,6 +736,20 @@ public class Main {
                 if(!line.isEmpty()){
                     history.add(line);
                 }
+            }
+        }
+        catch(IOException e){
+            System.err.println("history: " + path + ": " + e.getMessage());
+        }
+    }
+    private static void historyFileWrite(String path){
+        File file = historyPathResolver(path);
+        if(!file.exists()){
+            file = new File(Paths.get(System.getProperty("user.dir")).resolve(path).normalize().toString());
+        }
+        try(BufferedWriter bw = new BufferedWriter(new FileWriter(file))){
+            for(String s : history){
+                bw.write(s + "\n");
             }
         }
         catch(IOException e){
