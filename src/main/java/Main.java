@@ -367,6 +367,18 @@ public class Main {
         return Collections.max(backgroundJobs.keySet()) + 1;
     }
 
+    private static void runDeclare(RedirectInfo info){
+        String flag = info.args.get(0);
+        info.args.remove(0);
+        switch (flag) {
+            case "-p":{
+                System.out.println("declare: " + info.args.get(0) + ": not found");
+                break;
+            }
+            default:    break;
+        }
+    }
+
     private static List<String> tokenize(String body){
         boolean SQ = false;   //Single Quote Marker
         boolean DQ = false;   //Double Quote Marker
@@ -964,6 +976,9 @@ public class Main {
             }
             else if(command.startsWith("history")){
                 runHistory(info);
+            }
+            else if(command.startsWith("declare")){
+                runDeclare(info);
             }
             else{
                 // String[] parts = command.trim().split("\\s+");
