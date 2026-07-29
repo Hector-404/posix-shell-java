@@ -80,6 +80,8 @@ public class Main {
 
     private static int lastAppendIndex = 0;
 
+    private static final Map<String,String> shellVar = new HashMap<>();
+
     private static Terminal terminal;
 
     // class-level fields, next to terminal/reader
@@ -370,12 +372,21 @@ public class Main {
     private static void runDeclare(RedirectInfo info){
         String flag = info.args.get(0);
         info.args.remove(0);
-        switch (flag) {
-            case "-p":{
-                System.out.println("declare: " + info.args.get(0) + ": not found");
-                break;
+        if(flag.startsWith("-")){
+            switch (flag) {
+                case "-p":{
+                    if(shellVar.containsKey(info.args.get(0))){
+                        System.out.println("declare -- " + info.args.get(0) + "=\"" + shellVar.get(info.args.get(0)) + "\"");
+                    }
+                    System.err.println("declare: " + info.args.get(0) + ": not found");
+                    return;
+                }
+                default:    return;
             }
-            default:    break;
+        }
+        else{
+            String[] var = flag.split("=");
+            shellVar.put(var[0],var[1]);
         }
     }
 
