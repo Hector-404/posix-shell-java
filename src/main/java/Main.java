@@ -180,6 +180,7 @@ public class Main {
     }
 
     private static void runExit(){
+        historyFileAppend(System.getProperty("HISTFILE"));
         try{
             terminal.close();
         }
@@ -868,6 +869,7 @@ public class Main {
         while(true){
             // System.out.print("$ ");
             // String command = sc.nextLine();
+            historyFileRead(System.getProperty("HISTFILE"));
             reapJobs();
             try{
                 command = reader.readLine("$ ");
