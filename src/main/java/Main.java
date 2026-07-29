@@ -651,7 +651,13 @@ public class Main {
             if(in != null){
                 Thread feeder = new Thread(() -> {
                     try(OutputStream processStdin = process.getOutputStream()){
-                        in.transferTo(processStdin);
+                        byte[] buffer = new byte[8192];
+                        int n;
+                        while((n = in.read(buffer)) != -1){
+                            processStdin.write(buffer, 0, n);
+                            processStdin.flush();
+                        }
+                        // in.transferTo(processStdin);
                     }
                     catch(IOException ignored){}
                 });
