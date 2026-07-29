@@ -409,7 +409,7 @@ public class Main {
                 shellVar.put(name, value);
             }
             else{
-                System.err.println("declare: \'" + flag + "\': not a valid identifier");
+                System.err.println("declare: `" + flag + "\': not a valid identifier");
             }
         }
     }
