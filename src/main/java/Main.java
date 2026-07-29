@@ -687,9 +687,8 @@ public class Main {
 
     private static void runHistory(RedirectInfo info){
         int size = info.args.size();
-        System.out.println(size);
         int I = 0;
-        if(size != 1){
+        if(size != 0){
             I = Integer.parseInt(info.args.get(1));
             I = history.size() - I;
         }
