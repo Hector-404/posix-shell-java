@@ -636,10 +636,10 @@ public class Main {
             return;
         }
 
-        List<String> fullArgs = new ArrayList<>();
+        List<String> fullArgs = new ArrayList<>(args);
         fullArgs.set(0, path);
 
-        ProcessBuilder pb = new ProcessBuilder(path);
+        ProcessBuilder pb = new ProcessBuilder(fullArgs);
         pb.redirectInput((in == null) ? ProcessBuilder.Redirect.INHERIT : ProcessBuilder.Redirect.PIPE);
         pb.redirectOutput((out == null) ? ProcessBuilder.Redirect.INHERIT : ProcessBuilder.Redirect.PIPE);
         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
