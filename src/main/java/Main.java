@@ -501,22 +501,45 @@ public class Main {
                     continue;
                 }
                 else if(c == '$'){
-                    int j = i + 1;
-                    StringBuilder varName = new StringBuilder();
-                    while(j < ch.length && (Character.isLetterOrDigit(ch[j]) || ch[j] == '_')){
-                        varName.append(ch[j]);
-                        j++;
-                    }
-                    if(varName.length() == 0){
-                        sb.append('$');   // lone $ with no valid identifier after it — literal
+                    if(i + 1 < ch.length && ch[i+1] == '{'){
+                        int j = i + 2;
+                        StringBuilder varName = new StringBuilder();
+                        while(j < ch.length && ch[j] != '}'){
+                            varName.append(ch[j]);
+                            j++;
+                        }
+                        if(j >= ch.length){
+                            // no closing '}' found — malformed; treat as literal (or error, per spec)
+                            sb.append(ch, i, ch.length - i);
+                            tokenStarted = true;
+                            i = ch.length - 1;
+                        }
+                        else{
+                            String value = shellVar.getOrDefault(varName.toString(), "");
+                            sb.append(value);
+                            tokenStarted = true;
+                            i = j;   // j is the index of '}', loop's i++ moves past it
+                        }
+                        continue;
                     }
                     else{
-                        String value = shellVar.getOrDefault(varName.toString(), "");
-                        sb.append(value);
-                        tokenStarted = true;
-                        i = j - 1;   // advance past the consumed variable name (loop's i++ handles the rest)
+                        int j = i + 1;
+                        StringBuilder varName = new StringBuilder();
+                        while(j < ch.length && (Character.isLetterOrDigit(ch[j]) || ch[j] == '_')){
+                            varName.append(ch[j]);
+                            j++;
+                        }
+                        if(varName.length() == 0){
+                            sb.append('$');
+                        }
+                        else{
+                            String value = shellVar.getOrDefault(varName.toString(), "");
+                            sb.append(value);
+                            tokenStarted = true;
+                            i = j - 1;
+                            }
+                            continue;
                     }
-                    continue;
                 }
                 else{
                     sb.append(c);
@@ -541,22 +564,45 @@ public class Main {
                     continue;
                 }
                 else if(c == '$'){
-                    int j = i + 1;
-                    StringBuilder varName = new StringBuilder();
-                    while(j < ch.length && (Character.isLetterOrDigit(ch[j]) || ch[j] == '_')){
-                        varName.append(ch[j]);
-                        j++;
-                    }
-                    if(varName.length() == 0){
-                        sb.append('$');   // lone $ with no valid identifier after it — literal
+                    if(i + 1 < ch.length && ch[i+1] == '{'){
+                        int j = i + 2;
+                        StringBuilder varName = new StringBuilder();
+                        while(j < ch.length && ch[j] != '}'){
+                            varName.append(ch[j]);
+                            j++;
+                        }
+                        if(j >= ch.length){
+                            // no closing '}' found — malformed; treat as literal (or error, per spec)
+                            sb.append(ch, i, ch.length - i);
+                            tokenStarted = true;
+                            i = ch.length - 1;
+                        }
+                        else{
+                            String value = shellVar.getOrDefault(varName.toString(), "");
+                            sb.append(value);
+                            tokenStarted = true;
+                            i = j;   // j is the index of '}', loop's i++ moves past it
+                        }
+                        continue;
                     }
                     else{
-                        String value = shellVar.getOrDefault(varName.toString(), "");
-                        sb.append(value);
-                        tokenStarted = true;
-                        i = j - 1;   // advance past the consumed variable name (loop's i++ handles the rest)
+                        int j = i + 1;
+                        StringBuilder varName = new StringBuilder();
+                        while(j < ch.length && (Character.isLetterOrDigit(ch[j]) || ch[j] == '_')){
+                            varName.append(ch[j]);
+                            j++;
+                        }
+                        if(varName.length() == 0){
+                            sb.append('$');
+                        }
+                        else{
+                            String value = shellVar.getOrDefault(varName.toString(), "");
+                            sb.append(value);
+                            tokenStarted = true;
+                            i = j - 1;
+                            }
+                            continue;
                     }
-                    continue;
                 }
                 else if(backSlash){
                     if(c == '\\' || c == '"'){
