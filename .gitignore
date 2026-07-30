@@ -2,4 +2,4 @@
 target/
 .idea/
 .DS_Store
-src/**/*.class
+src/**/*.class.vscode/
