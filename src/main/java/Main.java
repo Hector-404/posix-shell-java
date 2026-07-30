@@ -509,7 +509,6 @@ public class Main {
                             j++;
                         }
                         if(j >= ch.length){
-                            // no closing '}' found — malformed; treat as literal (or error, per spec)
                             sb.append(ch, i, ch.length - i);
                             tokenStarted = true;
                             i = ch.length - 1;
@@ -518,7 +517,7 @@ public class Main {
                             String value = shellVar.getOrDefault(varName.toString(), "");
                             sb.append(value);
                             tokenStarted = true;
-                            i = j;   // j is the index of '}', loop's i++ moves past it
+                            i = j;
                         }
                         continue;
                     }
@@ -533,7 +532,10 @@ public class Main {
                             sb.append('$');
                         }
                         else{
-                            String value = shellVar.getOrDefault(varName.toString(), "");
+                            String value = "";
+                            if(shellVar.containsKey(varName.toString())){
+                                value = shellVar.get(varName.toString());
+                            }
                             sb.append(value);
                             tokenStarted = true;
                             i = j - 1;
@@ -572,16 +574,18 @@ public class Main {
                             j++;
                         }
                         if(j >= ch.length){
-                            // no closing '}' found — malformed; treat as literal (or error, per spec)
                             sb.append(ch, i, ch.length - i);
                             tokenStarted = true;
                             i = ch.length - 1;
                         }
                         else{
-                            String value = shellVar.getOrDefault(varName.toString(), "");
+                            String value = "";
+                            if(shellVar.containsKey(varName.toString())){
+                                value = shellVar.get(varName.toString());
+                            }
                             sb.append(value);
                             tokenStarted = true;
-                            i = j;   // j is the index of '}', loop's i++ moves past it
+                            i = j; 
                         }
                         continue;
                     }
