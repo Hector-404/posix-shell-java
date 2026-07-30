@@ -43,7 +43,7 @@ import java.nio.file.Paths;
 public class Main {
 
     private static String command;
-    private static final Set<String> builtins = Set.of(
+    public static final Set<String> builtins = Set.of(
         "echo",
         "exit",
         "type",

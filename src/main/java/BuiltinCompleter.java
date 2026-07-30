@@ -30,7 +30,7 @@ class BuiltinCompleter implements Completer {
                 }
             }
         }
-        l.add("exit");
+        l.addAll(Main.builtins);
         return l;
     }
 
