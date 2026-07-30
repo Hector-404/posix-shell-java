@@ -515,8 +515,10 @@ public class Main {
                         }
                         else{
                             String value = shellVar.getOrDefault(varName.toString(), "");
-                            sb.append(value);
-                            tokenStarted = true;
+                            if(!value.isEmpty()){
+                                sb.append(value);
+                                tokenStarted = true;
+                            }
                             i = j;
                         }
                         continue;
@@ -578,13 +580,12 @@ public class Main {
                             i = ch.length - 1;
                         }
                         else{
-                            String value = "";
-                            if(shellVar.containsKey(varName.toString())){
-                                value = shellVar.get(varName.toString());
+                            String value = shellVar.getOrDefault(varName.toString(), "");
+                            if(!value.isEmpty()){
+                                sb.append(value);
+                                tokenStarted = true;
                             }
-                            sb.append(value);
-                            tokenStarted = true;
-                            i = j; 
+                            i = j;
                         }
                         continue;
                     }
