@@ -532,15 +532,14 @@ public class Main {
                             sb.append('$');
                         }
                         else{
-                            String value = "";
-                            if(shellVar.containsKey(varName.toString())){
-                                value = shellVar.get(varName.toString());
+                            String value = shellVar.getOrDefault(varName.toString(), "");
+                            if(!value.isEmpty()){
+                                sb.append(value);
+                                tokenStarted = true;
                             }
-                            sb.append(value);
-                            tokenStarted = true;
                             i = j - 1;
-                            }
-                            continue;
+                        }
+                        continue;
                     }
                 }
                 else{
@@ -601,11 +600,13 @@ public class Main {
                         }
                         else{
                             String value = shellVar.getOrDefault(varName.toString(), "");
-                            sb.append(value);
-                            tokenStarted = true;
-                            i = j - 1;
+                            if(!value.isEmpty()){
+                                sb.append(value);
+                                tokenStarted = true;
                             }
-                            continue;
+                            i = j - 1;
+                        }
+                        continue;
                     }
                 }
                 else if(backSlash){
