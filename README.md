@@ -54,7 +54,7 @@ Loading history from `HISTFILE` at startup populated the in-memory list, but did
 `${missing_var}` with nothing else in the token should cause that argument to be dropped entirely (`cmd ${missing}` → `cmd` with one fewer arg), not passed as `""`. The bug was marking a token as "started" unconditionally whenever expansion logic ran, even when the expanded value was empty. Fixed by only marking a token started when something non-empty was actually appended.
 
 **4. `HOME` and `HISTFILE` read via `System.getProperty()` instead of `System.getenv()`.**
-JVM system properties and OS environment variables are different tables. `HISTFILE=/path ./your_program.sh` sets an *environment* variable — reading it back requires `getenv()`, not `getProperty()`, which silently returns `null` and made `~` expansion and `HISTFILE` loading no-ops without any visible error.
+JVM system properties and OS environment variables are different tables. `HISTFILE=/path ./run.sh` sets an *environment* variable — reading it back requires `getenv()`, not `getProperty()`, which silently returns `null` and made `~` expansion and `HISTFILE` loading no-ops without any visible error.
 
 ## Scope & limitations
 
@@ -66,10 +66,10 @@ Requires Java 17+ and Maven.
 
 ```bash
 mvn compile
-./your_program.sh
+./run.sh
 ```
 
-`your_program.sh` compiles and launches the shell into an interactive REPL — arrow-key history recall, tab completion, and all builtins work from there.
+`run.sh` compiles and launches the shell into an interactive REPL — arrow-key history recall, tab completion, and all builtins work from there.
 
 ## Project structure
 src/main/java/
