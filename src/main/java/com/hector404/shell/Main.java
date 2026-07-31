@@ -1,3 +1,4 @@
+package com.hector404.shell;
 //JLine
 import org.jline.keymap.KeyMap;
 import org.jline.reader.Candidate;

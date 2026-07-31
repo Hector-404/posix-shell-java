@@ -1,3 +1,5 @@
+package com.hector404.shell;
+
 import org.jline.reader.Candidate;
 import org.jline.reader.Completer;
 import org.jline.reader.LineReader;

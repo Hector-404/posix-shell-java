@@ -1,3 +1,5 @@
+package com.hector404.shell;
+
 public class Job {
     int jobNo;
     Process process;
