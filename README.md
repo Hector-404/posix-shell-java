@@ -6,10 +6,6 @@
 
 A POSIX-like Unix shell built from scratch in Java — no shell-emulation libraries, no wrapping of `bash`/`sh` under the hood. Just a hand-written tokenizer, real process management via `ProcessBuilder`, and manual inter-process piping.
 
-Originally built while working through [CodeCrafters'](https://codecrafters.io) "Build Your Own Shell" challenge, then extended beyond the core curriculum with tab completion, background jobs, and persistent history.
-
-<!-- Suggested: a terminal recording (asciinema/terminalizer) or GIF here showing
-     pipelines, tab completion, and history recall in action -->
 ![demo](docs/demo.gif)
 
 ## What it does
@@ -72,11 +68,14 @@ mvn compile
 `run.sh` compiles and launches the shell into an interactive REPL — arrow-key history recall, tab completion, and all builtins work from there.
 
 ## Project structure
-src/main/java/
-├── Main.java # REPL loop, tokenizer, dispatch, pipeline & redirection logic
-├── BuiltinCompleter.java # tab-completion candidate generation
-├── Job.java # background job bookkeeping (PID, status, command string)
-└── RedirectInfo.java # parsed args + redirect targets for a single command
+
+```
+src/main/java/com/hector404/shell/
+├── Main.java              # REPL loop, tokenizer, dispatch, pipeline & redirection logic
+├── BuiltinCompleter.java  # tab-completion candidate generation
+├── Job.java                # background job bookkeeping (PID, status, command string)
+└── RedirectInfo.java       # parsed args + redirect targets for a single command
+```
 
 ## License
 
